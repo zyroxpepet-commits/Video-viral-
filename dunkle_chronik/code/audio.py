@@ -84,6 +84,50 @@ def alarm(sec, n=4, g=0.25):
         put(sfx, sec + i * 0.25, fade(np.sign(np.sin(2 * np.pi * 1760 * tt)) * 0.5), g)
 
 
+def formant_voice(d, f0s, f0e, f0peak=None, vowel="a", rough=0.35, breath=0.25, seed=0):
+    """synthetic human cry: glottal saw + jitter through vowel formants."""
+    r = np.random.default_rng(seed)
+    tt = t_(d)
+    u = tt / d
+    if f0peak is None:
+        f0 = f0s + (f0e - f0s) * u
+    else:
+        f0 = np.where(u < 0.3, f0s + (f0peak - f0s) * (u / 0.3), f0peak + (f0e - f0peak) * ((u - 0.3) / 0.7))
+    vib = 1 + 0.025 * np.sin(2 * np.pi * 6.5 * tt) + 0.012 * np.convolve(r.standard_normal(len(tt)), np.ones(400) / 20, "same")
+    ph = np.cumsum(f0 * vib) / SR
+    src = 2 * (ph % 1) - 1
+    src = src + rough * np.tanh(4 * src) * r.standard_normal(len(tt)) * 0.5
+    src = src + breath * r.standard_normal(len(tt))
+    F = {"a": ((800, 1.0, 90), (1250, 0.7, 110), (2700, 0.35, 170)),
+         "o": ((500, 1.0, 80), (900, 0.6, 100), (2600, 0.2, 170)),
+         "ae": ((700, 1.0, 90), (1750, 0.6, 120), (2800, 0.3, 170))}[vowel]
+    y = np.zeros(len(tt))
+    for fc, a, bw in F:
+        y += a * bp(src, fc - bw, fc + bw)
+    y = np.tanh(2.2 * y / (np.max(np.abs(y)) + 1e-9))
+    env = np.minimum(1, tt / 0.04) * np.minimum(1, (d - tt) / (0.35 * d)) ** 1.5
+    y = y * env
+    # small room reverb
+    out = y.copy()
+    for dl, gg in ((0.031, 0.35), (0.047, 0.28), (0.083, 0.2), (0.127, 0.14)):
+        k = int(dl * SR)
+        out[k:] += gg * y[:-k]
+    return fade(norm(out), 0.005, 0.05)
+
+
+def scream(sec, g=0.6, seed=0, d=1.3, f0=420):
+    put(sfx, sec, formant_voice(d, f0 * 0.85, f0 * 0.7, f0 * 1.25, "a", 0.45, 0.2, seed), g)
+
+
+def groan(sec, g=0.45, seed=0, d=1.6):
+    put(sfx, sec, formant_voice(d, 150, 115, 175, "o", 0.5, 0.25, seed), g)
+
+
+def whimper(sec, g=0.3, seed=0):
+    for i in range(3):
+        put(sfx, sec + i * 0.5, formant_voice(0.35, 330, 260, 380, "ae", 0.3, 0.35, seed + i), g * (1 - 0.2 * i))
+
+
 def bone_hit(sec, g=1.0):
     put(sfx, sec - 0.25, whoosh(0.28, False), 0.5 * g)
     put(sfx, sec, impact(), 0.75 * g)
@@ -92,6 +136,7 @@ def bone_hit(sec, g=1.0):
 
 put(sfx, 0.25, whoosh(0.3, False), 0.5)
 bone_hit(0.55, 0.9)
+scream(0.6, 0.75, 1, 1.2, 440)
 put(sfx, T["und1"] - 0.05, whoosh(0.3), 0.35)
 put(sfx, T["rad"] - 0.6, riser(0.6, 120, 900), 0.18)
 put(sfx, T["rad"], impact(), 0.8)
@@ -106,9 +151,19 @@ put(sfx, T["unter"] + 1.5, boom(0.2, 200, 110), 0.4)
 put(sfx, T["brechen"], knack(3, 9), 0.6)
 put(sfx, T["dann_hebt"] + 0.3, rumble(1.6), 0.25)
 put(sfx, T["eisen"], clink(), 0.35)
-for ti, s in cues["impacts"]:
+for i, (ti, s) in enumerate(cues["impacts"]):
     if s in (1.0, 0.8, 0.45) and ti > 20:
         bone_hit(ti, s)
+        if s >= 0.8:
+            scream(ti + 0.03, 0.8 * s, 10 + i, 1.4 if s == 1.0 else 1.1, 400 + 30 * (i % 3))
+        else:
+            put(sfx, ti + 0.03, formant_voice(0.45, 380, 300, 460, "a", 0.5, 0.25, 20 + i), 0.45)
+groan(T["aber"] + 0.2, 0.55, 3)
+groan(T["deine"] + 0.6, 0.45, 4, 1.4)
+scream(T["speichen"] + 0.2, 0.6, 5, 1.0, 380)
+whimper(T["manche"] + 0.5, 0.35, 6)
+groan(T["stunden"] + 0.2, 0.4, 7, 1.8)
+scream(T["geraedert2"] + 0.05, 0.35, 8, 0.8, 360)
 put(sfx, T["gnaden"], sub_drop(1.2), 0.6)
 heartbeat(T["aber"], 3, 0.7)
 put(sfx, T["deine"] + 0.5, knack(5, 3, 0.3), 0.4)

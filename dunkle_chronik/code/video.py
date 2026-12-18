@@ -106,7 +106,9 @@ DEFS = ('<defs>'
         '<pattern id="scan" width="4" height="6" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.22"></rect></pattern>'
         '<linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"></stop><stop offset="0.35" stop-color="#000" stop-opacity="0.45"></stop><stop offset="1" stop-color="#000" stop-opacity="0.6"></stop></linearGradient>'
         '<linearGradient id="parch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8d9b5"></stop><stop offset="1" stop-color="#bfa678"></stop></linearGradient>'
-        '</defs>')
+        '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>'
+        '<filter id="fogf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"></feGaussianBlur></filter>'
+        '__GRADS__</defs>')
 
 
 def txt(s, x, y, size, color="#fff", font="Anton", anchor="middle", stroke=12, extra=""):
@@ -187,7 +189,10 @@ def rad_set(t, extra_bg=True):
         s.append('<rect x="174" y="170" width="14" height="580" fill="#1f120a"></rect>')
         s.append(wheel(181, 170, 95, 0, sq=0.25, neon=True))
     s.append(ground(745))
+    s.append(grass(748))
     s.append(torch(490, 560, t))
+    s.append(embers(490, 560, t))
+    s.append(fog(t, 700))
     s.append('<rect x="118" y="680" width="14" height="70" fill="#3a2214"></rect><rect x="752" y="680" width="14" height="70" fill="#3a2214"></rect>')
     s.append('<rect x="560" y="712" width="56" height="30" fill="#4a2c18" stroke="#1a0e08" stroke-width="3"></rect>'
              '<rect x="350" y="712" width="56" height="30" fill="#4a2c18" stroke="#1a0e08" stroke-width="3"></rect>')
@@ -195,7 +200,16 @@ def rad_set(t, extra_bg=True):
 
 
 def victim_lying(expr="pain", jitter=0.0, t=0.0):
-    P = V_LY
+    P = dict(V_LY)
+    for ti, st in IMPACTS:
+        d = t - ti
+        if 0 <= d < 0.5 and ti > 0.3:
+            k = st * math.exp(-d * 7) * 22
+            P["head"] = (P["head"][0], P["head"][1] - k)
+            P["neck"] = (P["neck"][0], P["neck"][1] - k * 0.7)
+            P["hand"] = (P["hand"][0], P["hand"][1] - k * 0.6)
+            P["knee"] = (P["knee"][0], P["knee"][1] - k * 0.8)
+            expr = "scream"
     if jitter:
         P = shift_pose(P, math.sin(t * 60) * jitter, math.cos(t * 47) * jitter)
     return (person(P, "victim", face_rot=-90, expr=expr)
@@ -644,7 +658,7 @@ def frame(t):
     # quick zoom punch at shot start
     punch = 1 + 0.06 * (1 - ease((t - t0) / 0.25))
     z *= punch
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">', DEFS]
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">', "__DEFS__"]
     out.append('<rect width="1080" height="1920" fill="#070303"></rect>')
     out.append('<g transform="translate(%s %s) scale(%s) translate(%s %s)">%s</g>' % (f(540 + sx), f(900 + sy), f(z), f(-cx), f(-cy), world))
     out.append('<rect width="1080" height="1920" fill="url(#scan)"></rect><rect width="1080" height="1920" fill="url(#vig)"></rect>')
@@ -662,7 +676,7 @@ def frame(t):
     out.append(over)
     out.append(subtitles(t))
     out.append("</svg>")
-    return "".join(out)
+    return "".join(out).replace("__DEFS__", DEFS.replace("__GRADS__", grad_defs()), 1)
 
 
 if __name__ == "__main__":
