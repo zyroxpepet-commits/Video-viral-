@@ -1,0 +1,105 @@
+{
+ "T": {
+  "hexerei": 1.62,
+  "diebstahl": 2.74,
+  "mord": 3.78,
+  "ob": 4.66,
+  "egal": 6.5,
+  "denn": 7.22,
+  "gestaendnis1": 9.22,
+  "zuerst": 10.5,
+  "werkzeuge": 12.5,
+  "das_nannte": 13.485,
+  "territion": 14.445,
+  "viele": 15.565,
+  "gestanden": 16.045,
+  "du_nicht": 17.485,
+  "dann_kommt": 18.445,
+  "streckbank": 19.645,
+  "deine1": 20.805,
+  "haende": 21.285,
+  "fest": 22.325,
+  "fuesse": 23.765,
+  "unten": 24.325,
+  "dann_dreht": 24.965,
+  "walze": 26.485,
+  "langsam": 27.165,
+  "umdr1": 28.445,
+  "umdr2": 29.645,
+  "deine_m": 30.605,
+  "muskeln": 30.925,
+  "reissen": 31.645,
+  "schultern": 32.685,
+  "springen": 33.245,
+  "gelenken": 33.965,
+  "dann_h": 34.715,
+  "hueften": 35.195,
+  "und_neben": 35.995,
+  "schreiber": 37.515,
+  "notiert": 38.475,
+  "schreist": 40.155,
+  "aber": 41.035,
+  "ein_g": 43.395,
+  "folter1": 44.675,
+  "reichte": 45.235,
+  "am": 46.115,
+  "freiwillig": 47.795,
+  "und_wenn": 49.075,
+  "widerrufen": 49.635,
+  "vorne": 51.875,
+  "und_heute": 52.915,
+  "warten": 54.595,
+  "spann": 56.035,
+  "folter2": 57.235,
+  "jetzt": 57.94,
+  "folge": 60.1,
+  "naechstes": 62.02,
+  "pranger": 63.3
+ },
+ "impacts": [
+  [
+   0.65,
+   0.8
+  ],
+  [
+   1.62,
+   0.35
+  ],
+  [
+   2.74,
+   0.35
+  ],
+  [
+   3.78,
+   0.5
+  ],
+  [
+   19.645,
+   0.7
+  ],
+  [
+   33.345,
+   1.0
+  ],
+  [
+   35.245,
+   1.0
+  ],
+  [
+   45.235,
+   0.4
+  ],
+  [
+   51.875,
+   0.5
+  ],
+  [
+   57.235,
+   0.5
+  ],
+  [
+   62.02,
+   0.5
+  ]
+ ]
+}

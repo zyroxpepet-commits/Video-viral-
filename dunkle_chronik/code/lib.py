@@ -163,6 +163,7 @@ PALETTES = {
     "exec": (BLACK, BLACK_D, BLACK, BLACK_D, BLACK, BLACK_D),
     "crowd": (SKIN, SKIN_D, "#4a1a16", "#361210", "#2a1a12", "#20140e"),
     "judge": (SKIN, SKIN_D, "#1a1416", "#120e10", "#1a1416", "#120e10"),
+    "scribe": (SKIN, SKIN_D, "#3a2a1c", "#2a1e14", "#3a2a1c", "#2a1e14"),
     "modern": ("#c79c80", "#a37a60", "#3d5a78", "#2e4560", "#2a2f3a", "#20242c"),
 }
 
