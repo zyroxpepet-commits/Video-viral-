@@ -169,6 +169,8 @@ PALETTES = {
 
 
 def person(P, kind="victim", face_rot=0, expr="pain", neon=True, color=NEON):
+    if STYLE == "xray":
+        return person_xray(P, kind, face_rot, expr, neon, color)
     sk, skd, sh, shd, pa, pad = PALETTES[kind]
     ex = kind == "exec"
     s = []
@@ -390,3 +392,192 @@ def impact_star(x, y, k, r=60):
 def crack(x, y, s=1.0, rot=0):
     return bruise(x, y, 30 * s) + '<g transform="translate(%s %s) rotate(%s) scale(%s)">%s</g>' % (
         f(x), f(y), f(rot), f(s), neon_path("M-22 -18 L-6 -4 L-14 6 L4 20 M-6 -4 L10 -14", 5, color="#ff4a5a"))
+
+
+# ======================= X-RAY NEON STYLE (Dunkle Chronik v2) =======================
+import os
+STYLE = os.environ.get("DC_STYLE", "classic")
+XR_NEON = "#ff2d55"
+XR_CORE = "#ff8fa6"
+XR_BONE = "#efe4e4"
+XR_CLOTH = "#1b1526"
+XR_CLOTH_D = "#130f1c"
+XR_SKIN = "#9c7476"
+
+
+def _limb_bones(p, q, w=7, op=0.55, twin=False):
+    out = []
+    if twin:
+        ux, uy = _unit(p, q); px, py = -uy, ux
+        for o in (-3.5, 3.5):
+            out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="%s" stroke-linecap="round" opacity="%s"></line>' % (
+                f(p[0] + px * o), f(p[1] + py * o), f(q[0] + px * o), f(q[1] + py * o), XR_BONE, f(w * 0.55), f(op)))
+    else:
+        out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="%s" stroke-linecap="round" opacity="%s"></line>' % (
+            f(p[0]), f(p[1]), f(q[0]), f(q[1]), XR_BONE, f(w), f(op)))
+    for c in (p, q):
+        out.append('<circle cx="%s" cy="%s" r="%s" fill="%s" opacity="%s"></circle>' % (f(c[0]), f(c[1]), f(w * 0.85), XR_BONE, f(op)))
+    return "".join(out)
+
+
+def _hand_bones(h, e, op=0.7):
+    ux, uy = _unit(e, h)
+    out = []
+    for a in (-0.5, -0.17, 0.17, 0.5):
+        ca, sa = math.cos(a), math.sin(a)
+        dx, dy = ux * ca - uy * sa, ux * sa + uy * ca
+        for k0, k1 in ((2, 9), (11, 16), (18, 22)):
+            out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="3.2" stroke-linecap="round" opacity="%s"></line>' % (
+                f(h[0] + dx * k0), f(h[1] + dy * k0), f(h[0] + dx * k1), f(h[1] + dy * k1), XR_BONE, f(op)))
+    return "".join(out)
+
+
+def _skeleton(P, op=0.5):
+    out = []
+    # far limbs (dimmer)
+    out.append(_limb_bones(P["hip"], P["knee2"], 8, op * 0.5) + _limb_bones(P["knee2"], P["ankle2"], 7, op * 0.5, True))
+    out.append(_limb_bones(P["shoulder"], P["elbow2"], 6, op * 0.5) + _limb_bones(P["elbow2"], P["hand2"], 6, op * 0.5, True))
+    out.append(_hand_bones(P["hand2"], P["elbow2"], op * 0.8))
+    # spine + ribs
+    n, hp_ = P["neck"], P["hip"]
+    ux, uy = _unit(n, hp_); px, py = -uy, ux
+    L = math.hypot(hp_[0] - n[0], hp_[1] - n[1])
+    k = 0
+    while k < L:
+        cx, cy = n[0] + ux * k, n[1] + uy * k
+        out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="6" stroke-linecap="round" opacity="%s"></line>' % (
+            f(cx - px * 6), f(cy - py * 6), f(cx + px * 6), f(cy + py * 6), XR_BONE, f(op)))
+        k += 12
+    for i in range(5):
+        kk = 18 + i * 15
+        cx, cy = n[0] + ux * kk, n[1] + uy * kk
+        for sgn in (-1, 1):
+            out.append('<path d="M%s %s Q %s %s %s %s" stroke="%s" stroke-width="3.5" fill="none" stroke-linecap="round" opacity="%s"></path>' % (
+                f(cx), f(cy), f(cx + px * sgn * 30 + ux * 4), f(cy + py * sgn * 30 + uy * 4), f(cx + px * sgn * 22 + ux * 22), f(cy + py * sgn * 22 + uy * 22), XR_BONE, f(op * 0.8)))
+    out.append('<ellipse cx="%s" cy="%s" rx="26" ry="14" fill="none" stroke="%s" stroke-width="5" opacity="%s" transform="rotate(%s %s %s)"></ellipse>' % (
+        f(hp_[0]), f(hp_[1]), XR_BONE, f(op * 0.8), f(math.degrees(math.atan2(py, px))), f(hp_[0]), f(hp_[1])))
+    # near limbs
+    out.append(_limb_bones(P["hip"], P["knee"], 8, op) + _limb_bones(P["knee"], P["ankle"], 7, op, True))
+    out.append(_limb_bones(P["shoulder"], P["elbow"], 6, op) + _limb_bones(P["elbow"], P["hand"], 6, op, True))
+    out.append(_hand_bones(P["hand"], P["elbow"], 0.6))
+    return "".join(out)
+
+
+def xr_head(cx, cy, rot, expr="pain", scale=1.0, alive=True):
+    """translucent head with visible skull, living eyes."""
+    s = ['<g transform="translate(%s %s) rotate(%s) scale(%s)">' % (f(cx), f(cy), f(rot), f(scale))]
+    jaw = {"scream": 14, "pain": 8, "fear": 4}.get(expr, 1)
+    # skull
+    s.append('<path d="M-27 6 Q -31 -36 0 -37 Q 31 -36 27 6 Q 25 14 18 16 L -18 16 Q -25 14 -27 6 Z" fill="%s" opacity="0.88"></path>' % XR_BONE)
+    s.append('<path d="M-14 -30 Q -4 -24 -8 -14 M10 -33 Q 14 -26 8 -20" stroke="#b9a9a9" stroke-width="1.5" fill="none"></path>')
+    # hair cap (dark, translucent)
+    s.append('<path d="M-34 -2 Q -38 -44 0 -44 Q 38 -44 34 -2 Q 28 -30 0 -31 Q -28 -30 -34 -2 Z" fill="#14101a" opacity="0.9"></path>')
+    for i in range(-3, 4):
+        s.append('<path d="M%d -42 Q %d -30 %d -20" stroke="#3a3040" stroke-width="1.6" fill="none"></path>' % (i * 8, i * 9, i * 11))
+    # eye sockets + living eyes
+    for ex_ in (-11, 11):
+        s.append('<ellipse cx="%d" cy="-1" rx="9.5" ry="8.5" fill="#2a1016"></ellipse>' % ex_)
+        if expr == "pain":
+            s.append('<path d="M%d -5 L%d -1 L%d 3" stroke="%s" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>' % (
+                ex_ - 5 * (1 if ex_ < 0 else -1), ex_ + 4 * (1 if ex_ < 0 else -1), ex_ - 5 * (1 if ex_ < 0 else -1), XR_CORE))
+        elif expr == "tired":
+            s.append('<path d="M%d 0 Q %d 4 %d 0 Z" fill="#fff"></path><circle cx="%d" cy="1.5" r="1.8" fill="#e0102e"></circle>' % (ex_ - 6, ex_, ex_ + 6, ex_))
+        else:
+            r = 6.2 if expr in ("scream", "fear") else 5
+            s.append('<circle cx="%d" cy="-1" r="%s" fill="#fff"></circle><circle cx="%d" cy="-1" r="%s" fill="#e0102e"></circle><circle cx="%d" cy="-1" r="1.1" fill="#000"></circle>' % (
+                ex_, f(r), ex_, f(r * 0.42 if expr != "stern" else r * 0.55), ex_))
+    if expr == "stern":
+        s.append('<path d="M-20 -10 L-4 -6 M20 -10 L4 -6" stroke="%s" stroke-width="3.5" stroke-linecap="round"></path>' % XR_CORE)
+    # nose cavity
+    s.append('<path d="M0 4 L-4 12 Q 0 14 4 12 Z" fill="#2a1016"></path>')
+    # teeth upper
+    s.append('<rect x="-13" y="15" width="26" height="6" rx="1.5" fill="#fffaf2"></rect>')
+    for i in range(-2, 3):
+        s.append('<line x1="%s" y1="15" x2="%s" y2="21" stroke="#9a8a8a" stroke-width="1"></line>' % (f(i * 5.2), f(i * 5.2)))
+    # mouth gap + lower jaw
+    if jaw > 2:
+        s.append('<rect x="-12" y="21" width="24" height="%s" fill="#1a080c"></rect>' % f(jaw))
+    s.append('<path d="M-22 %s Q -20 %s 0 %s Q 20 %s 22 %s L 16 %s L -16 %s Z" fill="%s" opacity="0.88"></path>' % (
+        f(16 + jaw), f(34 + jaw), f(37 + jaw), f(34 + jaw), f(16 + jaw), f(21 + jaw), f(21 + jaw), XR_BONE))
+    s.append('<rect x="-12" y="%s" width="24" height="5.5" rx="1.5" fill="#fffaf2"></rect>' % f(20.5 + jaw))
+    for i in range(-2, 3):
+        s.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#9a8a8a" stroke-width="1"></line>' % (f(i * 5), f(20.5 + jaw), f(i * 5), f(26 + jaw)))
+    if expr in ("pain", "scream", "fear"):
+        s.append('<path d="M28 -16 Q 33 -7 28 -3 Q 23 -7 28 -16 Z" fill="#7fc8ff" opacity="0.95"></path>')
+    if expr == "scream":
+        s.append('<path d="M-31 -6 Q -36 3 -31 7 Q -26 3 -31 -6 Z" fill="#7fc8ff" opacity="0.9"></path>')
+    s.append("</g>")
+    return "".join(s)
+
+
+def person_xray(P, kind="victim", face_rot=0, expr="pain", neon=True, color=None):
+    hx, hy = P["head"]
+    xr = kind == "victim"
+    if xr:
+        cloth, cloth_d, skin, skin_op = XR_CLOTH, XR_CLOTH_D, XR_SKIN, "0.55"
+        rim, core, rim_w, glow = XR_NEON, XR_CORE, 13, "glowBig"
+    elif kind == "exec":
+        cloth, cloth_d, skin, skin_op = "#0c0b12", "#08070c", "#0c0b12", "1"
+        rim, core, rim_w, glow = "#3a0a14", "#5a1622", 6, "glow"
+    elif kind == "modern":
+        cloth, cloth_d, skin, skin_op = "#172238", "#101828", "#1d1a26", "1"
+        rim, core, rim_w, glow = "#ff2d55", "#ff6f88", 7, "glow"
+    else:
+        cloth, cloth_d, skin, skin_op = "#151a2c", "#0f1220", "#1b1824", "1"
+        rim, core, rim_w, glow = "#b0142e", "#ff4d6a", 6, "glow"
+    shp = []
+    shp += capsule(P["hip"], P["knee2"], 21, 17, cloth_d) + capsule(P["knee2"], P["ankle2"], 16, 11, cloth_d)
+    shp.append(("ellipse", {"cx": f(P["ankle2"][0] + P.get("foot", 14)), "cy": f(P["ankle2"][1] + 6), "rx": "20", "ry": "9", "fill": cloth_d}))
+    shp += capsule(P["shoulder"], P["elbow2"], 15, 12, cloth_d) + capsule(P["elbow2"], P["hand2"], 11, 9, cloth_d)
+    shp.append(("circle", {"cx": f(P["hand2"][0]), "cy": f(P["hand2"][1]), "r": "11", "fill": cloth_d}))
+    shp += capsule(P["neck"], P["hip"], 38 if kind == "exec" else 34, 32, cloth)
+    if kind == "judge":
+        nx, ny = P["neck"]; px_, py_ = P["hip"]
+        shp.append(("path", {"d": "M%s %s L%s %s L%s %s L%s %s Z" % (f(nx - 36), f(ny + 10), f(nx + 36), f(ny + 10), f(px_ + 70), f(py_ + 190), f(px_ - 70), f(py_ + 190)), "fill": cloth}))
+    shp += capsule(P["head"], P["neck"], 11, 12, skin)
+    shp += capsule(P["hip"], P["knee"], 21, 17, cloth) + capsule(P["knee"], P["ankle"], 16, 11, cloth)
+    shp.append(("ellipse", {"cx": f(P["ankle"][0] + P.get("foot", 14)), "cy": f(P["ankle"][1] + 6), "rx": "20", "ry": "9", "fill": cloth}))
+    shp += capsule(P["shoulder"], P["elbow"], 15, 12, cloth) + capsule(P["elbow"], P["hand"], 11, 9, cloth)
+    shp.append(("circle", {"cx": f(P["hand"][0]), "cy": f(P["hand"][1]), "r": "11", "fill": cloth}))
+    if kind == "exec":
+        shp.append(("path", {"d": "M%s %s L%s %s Q %s %s %s %s Z" % (f(hx), f(hy - 80), f(hx + 38), f(hy + 30), f(hx), f(hy + 44), f(hx - 38), f(hy + 30)), "fill": cloth}))
+    else:
+        shp.append(("circle", {"cx": f(hx), "cy": f(hy), "r": "36", "fill": skin}))
+    out = ['<g stroke="%s" stroke-width="%d" stroke-linejoin="round" filter="url(#%s)">' % (rim, rim_w, glow)]
+    out += [el(t, a) for t, a in shp]
+    out.append('</g><g stroke="%s" stroke-width="%s" stroke-linejoin="round">' % (core, "4" if xr else "2.5"))
+    out += [el(t, a) for t, a in shp]
+    out.append("</g><g>")
+    for t_, a in shp:
+        a2 = dict(a)
+        if xr and a.get("fill") == skin:
+            a2["fill-opacity"] = skin_op
+        out.append(el(t_, a2))
+    out.append("</g>")
+    if xr:
+        out.append(_skeleton(P, 0.3))
+        # translucent hands over bones
+        out.append(xr_head(hx, hy, face_rot, expr))
+        # rope belt + torn hem hints in neon core
+        n, hp_ = P["neck"], P["hip"]
+        ux, uy = _unit(n, hp_); px, py = -uy, ux
+        bx, by = n[0] + (hp_[0] - n[0]) * 0.9, n[1] + (hp_[1] - n[1]) * 0.9
+        out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#6a4a2a" stroke-width="6" opacity="0.9"></line>' % (
+            f(bx + px * 33), f(by + py * 33), f(bx - px * 33), f(by - py * 33)))
+    elif kind == "exec":
+        out.append(el("path", {"d": "M%s %s l 12 -3 M%s %s l -12 -3" % (f(hx - 18), f(hy + 4), f(hx + 18), f(hy + 4)), "stroke": "#ff2d55", "stroke-width": "6", "stroke-linecap": "round", "filter": "url(#glow)"}))
+        out.append(details(P, "exec"))
+    else:
+        # dark face with eyes
+        out.append('<g transform="translate(%s %s) rotate(%s)">' % (f(hx), f(hy), f(face_rot)))
+        out.append('<path d="M-36 -2 Q -40 -44 0 -44 Q 40 -44 36 -2 Q 28 -28 0 -30 Q -28 -28 -36 -2 Z" fill="#07060a"></path>')
+        if kind == "judge":
+            out.append('<path d="M-46 -16 Q 0 -70 46 -16 Z" fill="#7a0d16" stroke="#ff4d6a" stroke-width="2"></path>')
+        brow = "M-20 -11 L-5 -6 M20 -11 L5 -6" if expr in ("stern", "pain") else "M-19 -9 L-5 -11 M19 -9 L5 -11"
+        out.append('<path d="%s" stroke="#ff6f88" stroke-width="3" stroke-linecap="round"></path>' % brow)
+        for ex_ in (-11, 11):
+            out.append('<ellipse cx="%d" cy="0" rx="5.5" ry="4" fill="#f4eeee"></ellipse><circle cx="%d" cy="0" r="2.3" fill="#e0102e"></circle>' % (ex_, ex_))
+        mouth = {"scream": '<ellipse cx="0" cy="19" rx="8" ry="10" fill="#2a0a10"></ellipse>', "fear": '<path d="M-8 21 Q 0 15 8 21" stroke="#ff6f88" stroke-width="2.5" fill="none"></path>'}.get(
+            expr, '<path d="M-8 20 L8 20" stroke="#ff6f88" stroke-width="2.5" stroke-linecap="round"></path>')
+        out.append(mouth + "</g>")
+    return "".join(out)

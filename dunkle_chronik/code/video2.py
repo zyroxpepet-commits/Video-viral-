@@ -1,4 +1,6 @@
 """Dunkle Chronik Nr. 02 - Die Streckbank. Writes one SVG per frame (JSON lines)."""
+import os
+os.environ.setdefault('DC_STYLE', 'xray')
 import json, math, sys, random
 from lib import *
 
@@ -60,7 +62,7 @@ DEFS = ('<defs>'
         '<feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>'
         '<filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" result="b"></feGaussianBlur>'
         '<feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>'
-        '<radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#5a0a10"></stop><stop offset="0.45" stop-color="#260407"></stop><stop offset="1" stop-color="#070303"></stop></radialGradient>'
+        '<radialGradient id="bg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#34060d"></stop><stop offset="0.45" stop-color="#150307"></stop><stop offset="1" stop-color="#070303"></stop></radialGradient>'
         '<radialGradient id="bgBlue" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1c2a44"></stop><stop offset="0.5" stop-color="#0d1322"></stop><stop offset="1" stop-color="#05070c"></stop></radialGradient>'
         '<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset="0.55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity="0.85"></stop></radialGradient>'
         '<pattern id="scan" width="4" height="6" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.22"></rect></pattern>'
@@ -68,7 +70,7 @@ DEFS = ('<defs>'
         '<linearGradient id="parch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8d9b5"></stop><stop offset="1" stop-color="#bfa678"></stop></linearGradient>'
         '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>'
         '<filter id="fogf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"></feGaussianBlur></filter>'
-        '__GRADS__</defs>')
+        '__GRADS__<linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.85"></stop><stop offset="0.7" stop-color="#000" stop-opacity="0.4"></stop><stop offset="1" stop-color="#000" stop-opacity="0"></stop></linearGradient></defs>')
 
 
 def txt(s, x, y, size, color="#fff", font="Anton", anchor="middle", stroke=12, extra=""):
@@ -132,8 +134,8 @@ def subtitles(t):
                 op = "1" if shown else "0"
                 spans.append('<tspan fill="%s" fill-opacity="%s" stroke-opacity="%s">%s</tspan>' % (col, op, op, word))
             body = " ".join(spans)
-            return ('<g transform="translate(500 1555) scale(%s)"><text x="0" y="0" font-family="Anton" font-size="96" text-anchor="middle" '
-                    'stroke="#000" stroke-width="16" stroke-linejoin="round" paint-order="stroke">%s</text></g>') % (f(max(0.01, k)), body)
+            return ('<g transform="translate(540 330) scale(%s)"><text x="0" y="0" font-family="RC" font-weight="700" font-size="70" text-anchor="middle" '
+                    'stroke="#000" stroke-width="10" stroke-linejoin="round" paint-order="stroke">%s</text></g>') % (f(max(0.01, 0.9 + 0.1 * k)), body)
     return ""
 
 
@@ -374,7 +376,7 @@ def shot_crank(t, t0, t1):
     if n:
         last = max(T[k] + e for k, e in (("umdr1", 0), ("umdr2", 0), ("umdr2", 0.8)) if t >= T[k] + e)
         k = back_out((t - last) / 0.18)
-        over = ('<g transform="translate(540 380)"><rect x="-260" y="-62" width="520" height="92" rx="12" fill="#000" opacity="0.6" stroke="#ff2a3d" stroke-width="4"></rect>'
+        over = ('<g transform="translate(540 1520)"><rect x="-260" y="-62" width="520" height="92" rx="12" fill="#000" opacity="0.6" stroke="#ff2a3d" stroke-width="4"></rect>'
                 '<text x="-40" y="10" font-family="Anton" font-size="56" text-anchor="middle" fill="#E9DCC4">UMDREHUNG:</text>'
                 '<g transform="translate(170 12) scale(%s)"><text x="0" y="0" font-family="Anton" font-size="76" text-anchor="middle" fill="#ff2a3d">%d</text></g></g>') % (f(max(0.01, k)), n)
     cam = (520, 540, 1.35) if t < T["langsam"] else (lerp(480, 560, ease((t - T["langsam"]) / 3)), 560, 1.8)
@@ -614,18 +616,14 @@ def frame(t):
     z *= punch
     out = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">', "__DEFS__"]
     out.append('<rect width="1080" height="1920" fill="#070303"></rect>')
-    out.append('<g transform="translate(%s %s) scale(%s) translate(%s %s)">%s</g>' % (f(540 + sx), f(900 + sy), f(z), f(-cx), f(-cy), world))
-    out.append('<rect width="1080" height="1920" fill="url(#scan)"></rect><rect width="1080" height="1920" fill="url(#vig)"></rect>')
-    # fade bottom for subtitle legibility
-    out.append('<rect y="1300" width="1080" height="620" fill="url(#fadeB)"></rect>')
+    out.append('<g transform="translate(%s %s) scale(%s) translate(%s %s)">%s</g>' % (f(540 + sx), f(960 + sy), f(z), f(-cx), f(-cy), world))
+    out.append('<rect width="1080" height="1920" fill="url(#vig)"></rect>')
+    out.append('<rect y="0" width="1080" height="520" fill="url(#fadeTop)"></rect>')
     fo = flash(t)
     if fo > 0:
         out.append('<rect width="1080" height="1920" fill="#ffe8e0" opacity="%s"></rect>' % f(fo))
     # chrome
-    out.append('<rect x="0" y="0" width="%s" height="10" fill="#ff2a3d"></rect>' % f(1080 * t / DUR))
-    out.append('<g transform="translate(60 170)"><rect x="0" y="-44" width="330" height="62" rx="8" fill="#c8102e"></rect>'
-               '<text x="165" y="0" font-family="Inter" font-weight="800" font-size="30" letter-spacing="3" text-anchor="middle" fill="#fff">' + BADGE + '</text></g>')
-    out.append(txt("@dunkle.chronik", 1020, 168, 30, "#E9DCC4", "Inter", "end", 6, 'font-weight="800"'))
+    out.append('<text x="540" y="1840" font-family="RC" font-weight="700" font-size="30" letter-spacing="2" text-anchor="middle" fill="#fff" opacity="0.45">@dunkle.chronik</text>')
     out.append(counter(t))
     out.append(over)
     out.append(subtitles(t))

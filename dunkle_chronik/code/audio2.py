@@ -22,32 +22,6 @@ def put(buf, sec, x, g=1.0):
     buf[s:e] += x[:e - s] * g
 
 
-# ---------- music: dark drone + slow pulse ----------
-t = np.arange(N) / SR
-music = np.zeros(N)
-for fq, a in ((36.71, 0.5), (73.42, 0.35), (110.0, 0.18), (146.83, 0.08), (73.9, 0.25)):
-    ph = np.cumsum(fq * (1 + 0.002 * np.sin(2 * np.pi * 0.07 * t))) / SR
-    saw = 2 * (ph % 1) - 1
-    music += a * saw
-music = lp(music, 420)
-music *= 0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t) ** 2
-# low pulse (taiko-like) every 1.2 s from the law shot on
-pulse = np.zeros(N)
-p = T["zuerst"]
-while p < T["und_heute"] - 0.5:
-    put(pulse, p, boom(0.5, 90, 40), 0.35)
-    p += 1.2
-music += pulse
-# eerie high pad
-pad = 0.05 * np.sin(2 * np.pi * 587.33 * t + 2 * np.sin(2 * np.pi * 0.3 * t)) + 0.04 * np.sin(2 * np.pi * 880 * t)
-music += lp(pad, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.11 * t))
-# lift music for the modern part, darker again at the end
-env = np.ones(N)
-a, b = int(T["und_heute"] * SR), int(T["folge"] * SR)
-env[a:b] = 0.55
-music *= env
-music = norm(music, 0.25)
-
 # ---------- SFX ----------
 sfx = np.zeros(N)
 
@@ -157,6 +131,107 @@ def stamp(sec, g=0.6):
     put(sfx, sec, knack(1, int(sec * 7), 0.06), g * 0.5)
 
 
+# ---------- music: dark cinematic groove (D minor, 100 BPM) + distant muffled screams ----------
+from scipy.signal import fftconvolve
+t = np.arange(N) / SR
+BPM = 100.0
+beat = 60.0 / BPM
+music = np.zeros(N)
+
+
+def note_hz(m):
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+def pluck(freq, d=0.6, bright=0.5, seed=0):
+    r = np.random.default_rng(seed)
+    n = int(d * SR); p = max(2, int(SR / freq))
+    buf = r.uniform(-1, 1, p) * bright
+    out = np.zeros(n)
+    for i in range(n):
+        v = buf[i % p]
+        out[i] = v
+        buf[i % p] = 0.5 * (v + buf[(i + 1) % p]) * 0.996
+    return out * np.exp(-np.linspace(0, 3, n))
+
+
+def tone(freq, d, kind="saw", a=0.01, rel=0.2):
+    tt = t_(d)
+    ph = (freq * tt) % 1
+    x = 2 * ph - 1 if kind == "saw" else np.sin(2 * np.pi * freq * tt)
+    env = np.minimum(1, tt / a) * np.minimum(1, (d - tt) / rel).clip(0, 1)
+    return x * env
+
+
+# chord progression per bar (4 beats): Dm - Bb - Gm - A
+prog = [(50, 53, 57), (46, 50, 53), (43, 46, 50), (45, 49, 52)]
+bass = [38, 34, 31, 33]
+start = 0.0
+bar = 4 * beat
+nbars = int(DUR / bar) + 1
+pl_cache = {}
+for b in range(nbars):
+    t0 = start + b * bar
+    ch = prog[b % 4]
+    # low string bass: 8th-note ostinato
+    for i in range(8):
+        tb = t0 + i * beat / 2
+        fq = note_hz(bass[b % 4] + (12 if i in (3, 7) else 0))
+        put(music, tb, lp(tone(fq, beat / 2 * 0.9, "saw", 0.005, 0.08), 500), 0.28)
+    # pad chord (whole bar)
+    pad_ = sum(lp(tone(note_hz(m), bar, "saw", 0.4, 0.6), 1400) for m in ch) / 3
+    put(music, t0, pad_, 0.16)
+    # plucked arpeggio (16ths on top octave), from bar 2 on
+    if b >= 1:
+        arp = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 24]
+        for i in range(8):
+            m = arp[i % 4]
+            if m not in pl_cache:
+                pl_cache[m] = pluck(note_hz(m), 0.5, 0.6, m)
+            put(music, t0 + i * beat / 2, pl_cache[m], 0.22)
+    # drums: kick on 1 & 3, low tom fill end of every 2nd bar, hats on 8ths
+    for i in (0, 2):
+        put(music, t0 + i * beat, boom(0.45, 80, 38), 0.75)
+    put(music, t0 + 1 * beat, boom(0.25, 180, 90) + 0.4 * hp(rng.standard_normal(int(0.25 * SR)), 1500) * np.exp(-np.linspace(0, 12, int(0.25 * SR))), 0.35)
+    put(music, t0 + 3 * beat, boom(0.25, 180, 90) + 0.4 * hp(rng.standard_normal(int(0.25 * SR)), 1500) * np.exp(-np.linspace(0, 12, int(0.25 * SR))), 0.35)
+    if b % 2 == 1:
+        for j, tt_ in enumerate((3.5, 3.75)):
+            put(music, t0 + tt_ * beat, boom(0.3, 130 - 20 * j, 60), 0.5)
+    for i in range(8):
+        h = hp(rng.standard_normal(int(0.04 * SR)), 7000) * np.exp(-np.linspace(0, 8, int(0.04 * SR)))
+        put(music, t0 + i * beat / 2, h, 0.08 if i % 2 else 0.05)
+
+# reverb IR for "far away" sounds
+ir_n = int(1.6 * SR)
+ir = rng.standard_normal(ir_n) * np.exp(-np.linspace(0, 7, ir_n))
+ir = lp(ir, 3000); ir /= np.sqrt(np.sum(ir ** 2))
+far = np.zeros(N)
+# distant muffled screams / moans in the background, every ~3.5-6 s
+ts_ = 2.0; si = 0
+while ts_ < DUR - 2:
+    kind = si % 3
+    if kind == 0:
+        x = formant_voice(1.4, 470, 340, 560, "a", 0.5, 0.25, 200 + si)
+    elif kind == 1:
+        x = formant_voice(1.8, 170, 120, 200, "o", 0.5, 0.3, 200 + si)
+    else:
+        x = formant_voice(1.1, 560, 420, 650, "ae", 0.45, 0.3, 200 + si)
+    put(far, ts_, lp(x, 1100), 0.6)
+    ts_ += 3.5 + (si * 1.7) % 2.5
+    si += 1
+far = fftconvolve(far, ir)[:N]
+music += norm(far, 1.0) * 0.32
+# eerie whisper-ish breath noise bed
+breath_ = bp(rng.standard_normal(N), 600, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.13 * t)) ** 3
+music += breath_ * 0.025
+# quieter under the modern part, full again at the end
+env = np.ones(N)
+a, b = int(T["und_heute"] * SR), int(T["jetzt"] * SR)
+env[a:b] = 0.6
+music *= env
+music = norm(music, 0.3)
+
+
 put(sfx, 0.1, whoosh(0.3, False), 0.5)
 creak(0.15, 0.5, 0.5)
 bone_hit(0.65, 0.9)
@@ -233,8 +308,8 @@ voice[:min(N, len(v))] = v[:N]
 envv = np.abs(voice)
 k = int(0.15 * SR)
 envv = np.convolve(envv, np.ones(k) / k, mode="same")
-duck = 1 - 0.55 * np.clip(envv / (envv.max() * 0.25), 0, 1)
-mix = voice * 1.0 + music * duck * 0.9 + sfx * 0.55
+duck = 1 - 0.45 * np.clip(envv / (envv.max() * 0.25), 0, 1)
+mix = voice * 1.0 + music * duck * 1.0 + sfx * 0.55
 mix = mix[:int(DUR * SR)]
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 wavfile.write(out_path, SR, (mix * 32767 * 0.95).astype(np.int16))
