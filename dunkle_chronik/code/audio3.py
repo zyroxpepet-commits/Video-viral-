@@ -91,8 +91,49 @@ def formant_voice(d, f0s, f0e, f0peak=None, vowel="a", rough=0.35, breath=0.25, 
     return fade(norm(out), 0.005, 0.05)
 
 
+scr = np.zeros(N)
+
+
+def hard_scream_wave(d, peak=750, seed=0, vowel="a"):
+    """high, raspy pain scream: fast pitch rise, jitter, subharmonic rasp, bright formants, heavy drive, 2 layers."""
+    out = np.zeros(int(d * SR))
+    for layer, det in enumerate((1.0, 1.035)):
+        r = np.random.default_rng(seed * 7 + layer)
+        tt = t_(d); u = tt / d
+        f0 = np.where(u < 0.07, peak * (0.55 + 0.45 * (u / 0.07)),
+                      np.where(u < 0.75, peak * (1.0 - 0.15 * (u - 0.07) / 0.68), peak * (0.85 - 0.4 * ((u - 0.75) / 0.25))))
+        walk = np.convolve(r.standard_normal(len(tt)), np.ones(600) / 600, "same") * 6
+        f0 = f0 * det * (1 + 0.045 * np.sin(2 * np.pi * (6.5 + layer) * tt) + 0.03 * walk)
+        # random pitch breaks (voice cracking)
+        for _ in range(2):
+            a = r.uniform(0.15, 0.6); b = a + r.uniform(0.04, 0.09)
+            f0 = np.where((u > a) & (u < b), f0 * r.choice([1.25, 0.8]), f0)
+        ph = np.cumsum(f0) / SR
+        src = 2 * (ph % 1) - 1
+        src = src * (1 + 0.35 * np.sign(np.sin(np.pi * ph)))           # subharmonic rasp
+        src = src + 0.45 * r.standard_normal(len(tt)) * (0.6 + 0.4 * np.abs(src))
+        F = {"a": ((1000, 1.0, 180), (1650, 0.85, 220), (3000, 0.6, 320), (4300, 0.3, 450)),
+             "ae": ((850, 1.0, 160), (1950, 0.85, 240), (3100, 0.6, 320), (4400, 0.3, 450)),
+             "o": ((700, 1.0, 150), (1150, 0.8, 200), (2900, 0.5, 320), (4000, 0.2, 400))}[vowel]
+        y = sum(a * bp(src, fc - bw, fc + bw) for fc, a, bw in F)
+        y = np.tanh(4.0 * y / (np.max(np.abs(y)) + 1e-9))
+        env = np.minimum(1, tt / 0.02) * (0.85 + 0.15 * np.minimum(1, tt / 0.3)) * np.clip((d - tt) / (0.3 * d), 0, 1) ** 1.2
+        out += y * env * (1.0 if layer == 0 else 0.7)
+    o2 = out.copy()
+    for dl, gg in ((0.023, 0.3), (0.041, 0.22), (0.077, 0.15), (0.119, 0.1)):
+        k = int(dl * SR); o2[k:] += gg * out[:-k]
+    return fade(norm(hp(o2, 220)), 0.003, 0.05)
+
+
 def scream(sec, g=0.6, seed=0, d=1.3, f0=420):
-    put(sfx, sec, formant_voice(d, f0 * 0.85, f0 * 0.7, f0 * 1.25, "a", 0.45, 0.2, seed), g)
+    """main pain scream -> dedicated loud bus, high pitched."""
+    peak = max(650, f0 * 1.75)
+    put(scr, sec, hard_scream_wave(d * 1.15, peak, seed, "a"), min(1.0, g * 1.25))
+
+
+def yelp(sec, g=0.6, seed=0):
+    put(scr, sec, hard_scream_wave(0.55, 820, seed, "ae"), g)
+
 
 
 def groan(sec, g=0.45, seed=0, d=1.6):
@@ -306,9 +347,10 @@ for i, (ti, kind, dx, dy) in enumerate(cues["throws"]):
     put(sfx, ti - 0.45, whoosh(0.35), 0.25)
     splat(ti, 0.6, 10 + i)
     if i % 2 == 0:
-        put(sfx, ti + 0.05, formant_voice(0.5, 380, 300, 460, "a", 0.5, 0.25, 30 + i), 0.45)
+        yelp(ti + 0.05, 0.85, 30 + i)
     else:
-        groan(ti + 0.05, 0.4, 40 + i, 0.8)
+        yelp(ti + 0.05, 0.7, 40 + i)
+        groan(ti + 0.5, 0.35, 40 + i, 0.8)
 crowd_laugh(T["mist"] + 0.4, 1.5, 0.25)
 heartbeat(T["wegdrehen"] + 0.6, 3, 0.45)
 # time-lapse
@@ -361,7 +403,8 @@ envv = np.abs(voice)
 k = int(0.15 * SR)
 envv = np.convolve(envv, np.ones(k) / k, mode="same")
 duck = 1 - 0.45 * np.clip(envv / (envv.max() * 0.25), 0, 1)
-mix = voice * 1.0 + music * duck * 1.0 + sfx * 0.55
+scr = norm(scr, 0.95)
+mix = voice * 1.0 + music * duck * 1.0 + sfx * 0.55 + scr * 1.05
 mix = mix[:int(DUR * SR)]
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 wavfile.write(out_path, SR, (mix * 32767 * 0.95).astype(np.int16))
