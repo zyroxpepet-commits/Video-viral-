@@ -270,10 +270,13 @@ def murmur(sec, d=3.0, g=0.12):
 
 
 # hook: egg splat + scream
-put(sfx, 0.1, whoosh(0.3, False), 0.45)
-splat(0.5, 0.7, 1)
-scream(0.52, 0.75, 1, 1.2, 430)
-murmur(0.0, 1.2, 0.15)
+put(sfx, 0.0, impact(), 0.8)
+put(sfx, 0.0, sub_drop(1.0), 0.6)
+scream(0.0, 1.0, 1, 1.5, 450)
+splat(0.12, 0.7, 1)
+splat(0.72, 0.6, 2)
+scream(0.78, 0.7, 2, 1.0, 400)
+murmur(0.0, 1.6, 0.2)
 # bread grab
 put(sfx, T["brot1"] + 0.2, whoosh(0.25), 0.35)
 put(sfx, T["nur"], boom(0.4, 120, 50), 0.4)

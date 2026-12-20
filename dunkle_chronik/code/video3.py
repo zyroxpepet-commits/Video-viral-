@@ -62,7 +62,7 @@ THROWS = [  # (impact time, kind, dx, dy) relative to victim head
     (T["eier"] + 0.15, "egg", -6, -10), (T["schlamm"] + 0.12, "mud", 14, 26), (T["mist"] + 0.12, "mud", -10, 60),
     (T["wegdrehen"] + 0.2, "egg", 10, 4), (T["gesicht"] + 0.15, "egg", -14, 18), (T["schuetzen"] + 0.1, "mud", 6, 90),
 ]
-IMPACTS = [(0.5, 0.8), (T["halseisen"], 0.45), (T["pranger1"], 0.6), (T["dieb"], 0.5)] + [(ti, 0.3) for ti, *_ in THROWS] + [
+IMPACTS = [(0.02, 0.9), (0.72, 0.6), (T["halseisen"], 0.45), (T["pranger1"], 0.6), (T["dieb"], 0.5)] + [(ti, 0.3) for ti, *_ in THROWS] + [
     (HIT_STONE, 1.0), (T["ehrlos"], 0.5), (T["tot"], 0.5), (T["kommentare"], 0.4), (T["naechstes"], 0.5)]
 json.dump({"T": T, "impacts": IMPACTS, "throws": THROWS, "dur": DUR}, open(OUT.replace(".jsonl", "_cues.json"), "w"), indent=1)
 
@@ -266,9 +266,20 @@ def fg_crowd(t, n=5, throw_times=(), seed=3, laugh=False, y=1430, s=1.55):
 
 # --------------------------- shots ---------------------------
 def shot_hook(t, t0, t1):
-    s = stage(t) + victim(t, "scream" if t > 0.45 else "fear", jitter=1.0 if t > 0.5 else 0)
-    s += flying(t, 0.5, (140, 760), (548, 380), "egg", 0.4, 60)
-    return s, (548, 420, 3.4 - 0.4 * ease(t / 0.9))
+    """cold open: extreme close-up, screaming from frame 0, eggs hitting, hook text."""
+    s = stage(t) + victim(t, "scream", jitter=1.8)
+    P = victim_pose(t, jitter=1.8)
+    hx, hy = P["head"]
+    for ti, dx, dy in ((0.12, -2, -40), (0.72, 24, 26)):
+        s += flying(t, ti, (hx - 160, hy - 120), (hx + dx, hy + dy), "egg", 0.14, 10)
+        if t >= ti:
+            s += egg(hx + dx, hy + dy, 0.9, 0, min(1.6, 0.4 + (t - ti) * 2))
+    z = 7.2 - 1.2 * ease(clamp(t / max(0.5, t1)))
+    pulse = 0.5 + 0.5 * math.sin(t * 22)
+    over = '<rect width="1080" height="1920" fill="#ff0030" opacity="%s"></rect>' % f(0.10 * pulse)
+    over += pop_text("WEGEN EINES", 540, 1620, 110, t, -0.3, "#fff")
+    over += pop_text("BROTES…", 540, 1765, 160, t, -0.3, "#ff2a3d", glow=True)
+    return s, (hx + 4, hy + 30, z), over
 
 
 def bakery_stall(x, y, t, taken=False):
@@ -603,7 +614,7 @@ def shot_end(t, t0, t1):
 
 
 SHOTS = [
-    (0.0, shot_hook), (0.95, shot_bread), (T["und_dafuer"], shot_city), (T["mittelalter"], shot_establish),
+    (0.0, shot_hook), (T["brot1"] - 0.15, shot_bread), (T["und_dafuer"], shot_city), (T["mittelalter"], shot_establish),
     (T["henker"] - 0.1, shot_collar), (T["kettet"] - 0.1, shot_column), (T["ueber"] - 0.1, shot_sign),
     (T["dann1"] - 0.1, shot_crowd), (T["dann2"] - 0.1, shot_throw), (T["wegdrehen"] - 0.3, shot_struggle),
     (T["stundenlang"] - 0.1, shot_time), (T["und_manche"] - 0.1, shot_stone), (T["aber"] - 0.1, shot_after),
@@ -630,7 +641,7 @@ def shake(t):
 def flash(t):
     op = 0.0
     for ti, s in IMPACTS:
-        if 0 <= t - ti < 0.2:
+        if 0 <= t - ti < 0.2 and ti > 0.9:
             op = max(op, s * 0.55 * (1 - (t - ti) / 0.2))
     return op
 
