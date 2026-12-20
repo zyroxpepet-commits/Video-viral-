@@ -209,13 +209,17 @@ def head_profile(cx, cy, rot=0, face=1, expr="pain", s=1.0, xray=True, hair="#12
     elif hat == "gugel":
         o.append('<path d="M-46 40 C -52 -10 -36 -60 0 -62 C 30 -62 44 -44 42 -22 C 30 -36 0 -40 -14 -28 C -24 -18 -28 0 -26 20 L -10 46 L -60 60 Z" fill="#3a1418" stroke="#b0142e" stroke-width="2.5"></path>'
                  '<path d="M-36 -40 C -60 -40 -80 -20 -92 6" stroke="#3a1418" stroke-width="12" fill="none" stroke-linecap="round"></path>')
+    elif hat == "longhair":
+        o.append('<path d="M-30 -30 C -52 -10 -50 40 -40 78 C -34 96 -22 100 -14 92 C -22 60 -18 20 -8 -6 Z" fill="#120d16" opacity="0.92" stroke="#ff2d55" stroke-width="1.5"></path>')
+        for i in range(4):
+            o.append('<path d="M%s -20 C %s 20 %s 50 %s 86" stroke="#3a2e44" stroke-width="1.4" fill="none"></path>' % (f(-28 + i * 4), f(-44 + i * 5), f(-40 + i * 6), f(-30 + i * 5)))
     elif hat == "coif":
         o.append('<path d="M-38 20 C -46 -30 -10 -58 14 -52 C 34 -46 40 -30 38 -18 C 26 -30 -4 -34 -18 -20 C -26 -10 -28 8 -26 24 Z" fill="#e8e0d4" opacity="0.95" stroke="#b0142e" stroke-width="2.5"></path>')
     o.append("</g>")
     return "".join(o)
 
 
-def character(P, face=1, kind="victim", expr="pain", hat=None, t=0.0, sleeves_up=True):
+def character(P, face=1, kind="victim", expr="pain", hat=None, t=0.0, sleeves_up=True, dress=False):
     """full body. P: pose dict (head, neck, shoulder, elbow, hand, elbow2, hand2, hip, knee, ankle, knee2, ankle2)."""
     xr = kind == "victim"
     cloth = "url(#xCloth)" if xr else ("url(#xClothB)" if kind in ("crowd", "judge", "scribe", "woman") else "url(#xDark)")
@@ -229,7 +233,7 @@ def character(P, face=1, kind="victim", expr="pain", hat=None, t=0.0, sleeves_up
     if kind == "crowd":
         n, h = P["neck"], P["hip"]
         body.append(("path", {"d": "M%s %s L%s %s L%s %s Q %s %s %s %s Z" % (f(h[0] - 32), f(h[1] - 30), f(h[0] + 32), f(h[1] - 30), f(h[0] + 44), f(h[1] + 60), f(h[0]), f(h[1] + 70), f(h[0] - 44), f(h[1] + 60)), "fill": cloth}))
-    if kind in ("judge", "woman"):
+    if kind in ("judge", "woman") or dress:
         n, h = P["neck"], P["hip"]
         body.append(("path", {"d": "M%s %s L%s %s L%s %s Q %s %s %s %s Z" % (f(h[0] - 34), f(h[1] - 10), f(h[0] + 34), f(h[1] - 10), f(h[0] + 62), f(h[1] + 200), f(h[0]), f(h[1] + 212), f(h[0] - 62), f(h[1] + 200)), "fill": cloth}))
     shp_near = [limb(P["hip"], P["knee"], 21, 17, cloth, 3), limb(P["knee"], P["ankle"], 16, 10, cloth, 2),
