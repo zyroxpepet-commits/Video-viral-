@@ -1,0 +1,86 @@
+{
+ "T": {
+  "und_genau": 3.22,
+  "gebaut": 5.7,
+  "das_ist": 6.66,
+  "eherne": 7.7,
+  "sizilien": 9.06,
+  "sechstes": 10.1,
+  "tyrann": 12.075,
+  "phalaris": 13.435,
+  "hinrichtung": 14.875,
+  "vergisst": 16.395,
+  "also": 17.195,
+  "perilaos": 18.635,
+  "stier3": 19.995,
+  "bronze": 20.875,
+  "innen": 21.675,
+  "tuer": 23.515,
+  "sie_oeffnen": 24.795,
+  "stossen": 26.375,
+  "und_dann": 27.815,
+  "ab": 29.255,
+  "darunter": 29.735,
+  "feuer": 30.695,
+  "warm": 32.295,
+  "heiss": 33.175,
+  "gluehend": 34.12,
+  "du_schreist": 35.0,
+  "haemmerst": 36.04,
+  "doch": 37.56,
+  "roehren": 39.48,
+  "verwandeln": 40.44,
+  "schrei": 41.4,
+  "bruellen": 42.44,
+  "zuschauer": 43.56,
+  "musik": 45.08,
+  "erfinder": 45.975,
+  "phalaris2": 46.775,
+  "ersten": 48.455,
+  "denn": 50.055,
+  "stier_end": 52.455
+ },
+ "impacts": [
+  [
+   0.02,
+   0.9
+  ],
+  [
+   7.7,
+   0.5
+  ],
+  [
+   14.875,
+   0.4
+  ],
+  [
+   20.875,
+   0.4
+  ],
+  [
+   29.255,
+   0.9
+  ],
+  [
+   30.695,
+   0.6
+  ],
+  [
+   34.12,
+   0.7
+  ],
+  [
+   36.04,
+   0.6
+  ],
+  [
+   42.44,
+   0.8
+  ],
+  [
+   48.455,
+   0.6
+  ]
+ ],
+ "dur": 53.96
+}
