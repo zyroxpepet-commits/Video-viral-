@@ -478,8 +478,11 @@ def rat(x, y, s, t, mode="scratch", face=1, seed=0):
     """x-ray rat standing on y. mode: idle, scratch, panic, dig"""
     sp = {"idle": 4, "scratch": 14, "panic": 22, "dig": 30}[mode]
     jx = (6 * math.sin(t * sp * 0.7 + seed)) if mode in ("panic",) else 0
-    ang = {"dig": 38, "panic": -8 * math.sin(t * 9 + seed)}.get(mode, 0) + (4 * math.sin(t * 30) if mode == "dig" else 0)
-    o = ['<g transform="translate(%s %s) scale(%s %s) rotate(%s)">' % (f(x + jx), f(y), f(s * face), f(s), f(ang))]
+    ang = {"dig": 52, "panic": -8 * math.sin(t * 9 + seed)}.get(mode, 0) + (5 * math.sin(t * 30) if mode == "dig" else 0)
+    if mode == "dig":   # nose down into the belly, body up, hind legs kicking
+        o = ['<g transform="translate(%s %s) scale(%s %s) translate(-60 0) rotate(%s 88 -16)">' % (f(x + jx), f(y), f(s * face), f(s), f(ang))]
+    else:
+        o = ['<g transform="translate(%s %s) scale(%s %s) rotate(%s)">' % (f(x + jx), f(y), f(s * face), f(s), f(ang))]
     # tail
     tw = 10 * math.sin(t * 6 + seed)
     o.append('<path d="M -44 -20 Q -95 %s -150 %s" stroke="#ff9ab0" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.9"></path>' % (f(10 + tw), f(-18 - tw)))
@@ -515,7 +518,7 @@ def bucket_inv(x, y, s, t, heat=0.0, xray=1.0, coals=0.0, rat_mode="scratch", ra
     if rat_on:
         o.append(rat(0, -6, 1.15, t, rat_mode))
     # walls (translucent = x-ray)
-    o.append('<path d="M -125 0 L 125 0 L 92 -210 L -92 -210 Z" fill="%s" opacity="%s" stroke="%s" stroke-width="6"></path>' % (hc, f(lerp(0.95, 0.28, xray)), hc))
+    o.append('<path d="M -125 0 L 125 0 L 92 -210 L -92 -210 Z" fill="%s" opacity="%s" stroke="%s" stroke-width="6"></path>' % (hc, f(lerp(0.95, 0.28, xray) * (1 - 0.45 * heat)), hc))
     for yy in (-40, -170):
         w0 = 125 - (-yy) * 33 / 210
         o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#2a2a30" stroke-width="12" opacity="%s"></line>' % (f(-w0), yy, f(w0), yy, f(lerp(1, 0.6, xray))))
@@ -638,13 +641,17 @@ def book_1984(x, y, s, t, k=1.0):
 
 def dust(t, x, y, t0, n=14, seed=3):
     r = random.Random(seed)
-    o = []
+    o = ['<ellipse cx="%s" cy="%s" rx="38" ry="10" fill="#ff2a3d" opacity="%s" filter="url(#glow)"></ellipse>' % (f(x), f(y + 2), f(0.35 + 0.2 * math.sin(t * 25)))]
     for i in range(n):
         ph = r.uniform(0, 1)
-        a = ((t - t0) * 2.2 + ph) % 1
-        ang = math.radians(r.uniform(200, 340)); v = r.uniform(40, 110)
-        o.append('<circle cx="%s" cy="%s" r="%s" fill="#8a7a70" opacity="%s"></circle>' % (
-            f(x + math.cos(ang) * v * a), f(y + math.sin(ang) * v * a + 60 * a * a), f(r.uniform(2, 4)), f(0.8 * (1 - a))))
+        a = ((t - t0) * 3.0 + ph) % 1
+        ang = math.radians(r.uniform(205, 335)); v = r.uniform(70, 170)
+        o.append('<circle cx="%s" cy="%s" r="%s" fill="#d8c8b8" opacity="%s"></circle>' % (
+            f(x + math.cos(ang) * v * a), f(y + math.sin(ang) * v * a + 90 * a * a), f(r.uniform(3, 6)), f(0.9 * (1 - a))))
+    for i in range(4):   # claw strokes
+        k = (t * 9 + i * 0.25) % 1
+        o.append('<path d="M %s %s l %s -18" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="%s"></path>' % (
+            f(x - 24 + i * 16), f(y - 2), f(-10 + 20 * k), f(1 - k)))
     return "".join(o)
 
 
@@ -667,18 +674,20 @@ def hook_core(t, t0, heat, coals, expr, mode="scratch"):
     return s, over
 
 
+def hook_scene(t):
+    s = scene(t, "scream", 0.9, 1.0, "dig") + dust(t, BELLY[0] + 2, BELLY[1] - 8, 0.0, 22)
+    over = '<rect width="1080" height="1920" fill="#ff0030" opacity="%s"></rect>' % f(0.14 * (0.5 + 0.5 * math.sin(t * 22)))
+    return s, over
+
+
 def shot_hook(t, t0, t1):
-    hot = t >= T["erhitzt"] - 0.1
-    heat = 0.15 + 0.7 * ease(clamp((t - T["erhitzt"] + 0.1) / 0.7)) if hot else 0.12
-    coals = ease(clamp((t - T["erhitzt"] + 0.2) / 0.35)) if hot else 0.0
-    expr = "scream" if (t < 0.9 or t > T["ratte0"] or hot) else "fear"
-    s, over = hook_core(t, t0, heat, coals, expr, "panic" if hot else "scratch")
-    over += pop_text("WAS PASSIERT JETZT?", 540, 935, 92, t, -0.3, "#fff", glow=False, dur=T["ratte0"] + 0.3)
-    over += pop_text("EINE RATTE!", 540, 935, 120, t, T["ratte0"], "#ff9ab0", glow=True, dur=T["erhitzt"] - T["ratte0"] - 0.15)
-    over += pop_text("ERHITZT?!", 540, 935, 130, t, T["erhitzt"] - 0.05, "#ff7a1a", "Pirata One", glow=True)
-    z = 2.35 + 0.15 * ease(clamp(t / 5))
-    # bucket appears in the lower half (screen ~1350)
-    return s, (BELLY[0], BELLY[1] - 120 - 430 / z, z), over
+    s, over = hook_scene(t)
+    over += pop_text("WAS PASSIERT JETZT?", 540, 1650, 100, t, -0.3, "#fff", dur=T["ratte0"] + 0.3)
+    over += pop_text("EINE RATTE!", 540, 1650, 130, t, T["ratte0"], "#ff9ab0", glow=True, dur=T["erhitzt"] - T["ratte0"] - 0.15)
+    over += pop_text("ERHITZT?!", 540, 1650, 140, t, T["erhitzt"] - 0.05, "#ff7a1a", "Pirata One", glow=True)
+    z = 2.35 + 0.25 * ease(clamp(t / 6.5))
+    sh = 8 * math.sin(t * 47)
+    return s, (BELLY[0] + 80 + sh, BELLY[1] - 130, z), over
 
 
 def shot_title(t, t0, t1):
@@ -852,11 +861,11 @@ def shot_orwell(t, t0, t1):
 
 def shot_loop(t, t0, t1):
     k = clamp((t - t0) / (t1 - t0))
-    expr = "scream" if t > T["ratte_end"] else "fear"
-    s, over = hook_core(t, t0, 0.12, 0.0, expr, "scratch")
-    over += pop_text("NUR EIN WEG…", 540, 935, 100, t, T["ratte_end"] + 0.5, "#ff2a3d", glow=True)
-    z = lerp(2.2, 2.35, ease(k))
-    return s, (BELLY[0], BELLY[1] - 120 - 430 / z, z), over
+    s, over = hook_scene(t)
+    over += pop_text("NUR EIN WEG…", 540, 1650, 120, t, T["ratte_end"] + 0.5, "#ff2a3d", glow=True)
+    z = lerp(2.15, 2.35, ease(k))
+    sh = 8 * math.sin(t * 47)
+    return s, (BELLY[0] + 80 + sh, BELLY[1] - 130, z), over
 
 
 SHOTS = [

@@ -499,7 +499,9 @@ for i in range(7):
     chain_rattle(rng.uniform(10, 37), 0.3, 0.08)
 
 # --- rat lives in the bucket the whole torture part ---
-scratch(0.0, S("das_ist"), 0.35, 12, 1, metal=True)
+dig(0.0, S("das_ist"), 0.55, 1)
+fire_bed(0.0, S("das_ist"), 0.2)
+sizzle(0.0, 2.5, 0.12)
 scratch(S("dann") + 1.2, S("es_gibt"), 0.3, 12, 2, metal=True)
 for sec in np.arange(0.15, S("das_ist"), 0.9):
     squeak(sec + rng.uniform(0, 0.3), 0.45, int(sec * 10))
@@ -511,7 +513,6 @@ put(sfx, 0.02, impact(), 0.5)
 heartbeat(0.3, 7, 0.5)
 scream(0.05, 0.9, 1, 0.9, 600)
 scream(T["ratte0"] + 0.4, 0.8, 2, 0.9, 560)
-coal_clatter(T["erhitzt"] - 0.05, 0.5, 1)
 ignite(T["erhitzt"], 0.5)
 sizzle(T["erhitzt"] + 0.1, 0.8, 0.2)
 scream(T["erhitzt"] + 0.35, 1.0, 3, 0.9, 640)
@@ -586,7 +587,9 @@ for i in range(3):
 put(sfx, T["j1984"], boom(0.9, 60, 30), 0.7)
 put(sfx, T["j1984"], impact(), 0.5)
 # loop: same as the hook
-scratch(S("ein_end"), DUR, 0.35, 12, 30, metal=True)
+dig(S("ein_end"), DUR, 0.55, 30)
+fire_bed(S("ein_end"), DUR, 0.2)
+scream(T["ein_end"] + 0.6, 0.8, 21, 0.9, 640)
 for sec in np.arange(S("ein_end") + 0.2, DUR, 0.8):
     squeak(sec, 0.45, int(sec * 10))
 heartbeat(S("ein_end"), 4, 0.5)
