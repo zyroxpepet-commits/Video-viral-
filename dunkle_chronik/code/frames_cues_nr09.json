@@ -1,0 +1,114 @@
+{
+ "T": {
+  "begraben": 2.26,
+  "du_bist": 3.22,
+  "priesterin": 3.7,
+  "rom": 4.66,
+  "man_wirft": 5.06,
+  "schwur": 6.58,
+  "gebrochen": 6.98,
+  "die_strafe": 7.78,
+  "strafe": 8.02,
+  "toeten": 8.66,
+  "also": 10.1,
+  "verschwinden": 10.9,
+  "sie_fuehren": 11.54,
+  "kammer": 12.98,
+  "erde0": 13.62,
+  "bett": 14.26,
+  "lampe0": 14.975,
+  "brot0": 16.175,
+  "wasser0": 17.215,
+  "dann1": 17.615,
+  "leiter": 18.095,
+  "hochgezogen": 18.495,
+  "ueber": 19.215,
+  "stein": 20.335,
+  "oeffnung": 20.895,
+  "erde1": 21.775,
+  "schaufeln": 22.895,
+  "leiser": 23.855,
+  "und_dann": 24.495,
+  "stille": 25.055,
+  "die_lampe": 25.695,
+  "flackert": 26.255,
+  "luft": 26.895,
+  "schwer": 27.455,
+  "atemzug": 28.335,
+  "brennt": 29.055,
+  "schreist": 29.855,
+  "haemmerst": 30.735,
+  "wand": 31.615,
+  "niemand": 32.175,
+  "das_brot": 33.295,
+  "weg": 34.095,
+  "wasser1": 34.53,
+  "die_flamme": 35.41,
+  "flamme": 35.57,
+  "aus": 36.53,
+  "nach": 37.01,
+  "berichten": 37.65,
+  "essen": 39.25,
+  "getoetet": 41.89,
+  "fuer1": 42.45,
+  "gerechtigkeit": 43.33,
+  "fuer2": 44.29,
+  "grab": 45.41,
+  "atmest": 46.45
+ },
+ "impacts": [
+  [
+   0.02,
+   0.5
+  ],
+  [
+   2.26,
+   0.6
+  ],
+  [
+   6.98,
+   0.6
+  ],
+  [
+   8.66,
+   0.4
+  ],
+  [
+   12.98,
+   0.3
+  ],
+  [
+   20.835,
+   0.6
+  ],
+  [
+   21.775,
+   0.4
+  ],
+  [
+   29.055,
+   0.4
+  ],
+  [
+   29.855,
+   0.6
+  ],
+  [
+   31.615,
+   0.5
+  ],
+  [
+   36.53,
+   0.5
+  ],
+  [
+   43.33,
+   0.4
+  ],
+  [
+   45.41,
+   0.5
+  ]
+ ],
+ "dur": 47.95
+}
