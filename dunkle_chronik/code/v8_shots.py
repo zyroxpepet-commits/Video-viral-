@@ -298,12 +298,42 @@ def hook_scene(t):
 
 def shot_hook(t, t0, t1):
     s, over = hook_scene(t)
-    over += pop_text("WAS PASSIERT JETZT?", 540, 1650, 100, t, -0.3, "#fff", dur=T["ratte0"] + 0.3)
-    over += pop_text("EINE RATTE!", 540, 1650, 130, t, T["ratte0"], "#ff9ab0", glow=True, dur=T["erhitzt"] - T["ratte0"] - 0.15)
-    over += pop_text("ERHITZT?!", 540, 1650, 140, t, T["erhitzt"] - 0.05, "#ff7a1a", "Pirata One", glow=True)
-    z = 2.35 + 0.25 * ease(clamp(t / 6.5))
+    over += pop_text("EINE RATTE!", 540, 1650, 130, t, T["ratte0"], "#ff9ab0", glow=True)
     sh = 8 * math.sin(t * 47)
-    return s, (BELLY[0] + 80 + sh, BELLY[1] - 130, z), over
+    if t < T["bauch0"] - 0.05:          # wide: man + burning bucket + digging rat
+        cam = (BELLY[0] + 80 + sh, BELLY[1] - 130, 2.35 + 0.15 * t)
+        over += pop_text("WARUM GRÄBT DIE RATTE?", 540, 1650, 92, t, -0.3, "#fff", dur=T["bauch0"] + 0.2)
+    elif t < T["ratte0"] - 0.05:        # screaming face + belly
+        cam = (HEAD[0] - 60 + sh, BELLY[1] - 40, 3.1 + 0.2 * (t - T["bauch0"]))
+        over += pop_text("AUF DEINEM BAUCH", 540, 1650, 100, t, T["bauch0"] - 0.05, "#fff")
+    else:                               # tight on the rat
+        cam = (BELLY[0] + 10 + sh, BELLY[1] - 90, 3.7 + 0.2 * (t - T["ratte0"]))
+    return s, cam, over
+
+
+def shot_heat(t, t0, t1):
+    """flashback: cold bucket, calm rat -> coals -> heat"""
+    hot = t >= T["erhitzt"] - 0.15
+    k = ease(clamp((t - T["erhitzt"] + 0.15) / 0.4))
+    heat = 0.85 * ease(clamp((t - T["erhitzt"]) / 0.6)) if hot else 0.0
+    s = scene(t, "fear" if not hot else "scream", heat, k, "scratch" if not hot else "panic")
+    if hot and k < 1:   # coals tumbling down
+        r = random.Random(3)
+        for i in range(8):
+            cx = BELLY[0] + r.uniform(-80, 80); cy = lerp(BELLY[1] - 700, BELLY[1] - 230, k) - r.uniform(0, 80)
+            s += '<circle cx="%s" cy="%s" r="16" fill="#3a0a06" stroke="#ff5a1a" stroke-width="3" filter="url(#glow)"></circle>' % (f(cx), f(cy))
+    over = pop_text("WAS PASSIERT…", 540, 1650, 110, t, t0, "#fff", dur=T["erhitzt"] - t0 - 0.15)
+    over += pop_text("ERHITZT?!", 540, 1650, 140, t, T["erhitzt"] - 0.05, "#ff7a1a", "Pirata One", glow=True)
+    if hot:
+        over += '<rect width="1080" height="1920" fill="#ff3010" opacity="%s"></rect>' % f(0.08 * heat * (0.5 + 0.5 * math.sin(t * 16)))
+    z = 2.0 + 0.25 * ease(clamp((t - t0) / (t1 - t0)))
+    return s, (BELLY[0] + 20, BELLY[1] - 200, z), over
+
+
+def shot_calm(t, t0, t1):
+    s = scene(t, "fear", 0.0, 0.0, "scratch")
+    k = ease(clamp((t - t0) / (t1 - t0)))
+    return s, (BELLY[0] + 40, BELLY[1] - 160, lerp(1.7, 2.1, k)), ""
 
 
 def shot_title(t, t0, t1):
@@ -478,15 +508,15 @@ def shot_orwell(t, t0, t1):
 def shot_loop(t, t0, t1):
     k = clamp((t - t0) / (t1 - t0))
     s, over = hook_scene(t)
-    over += pop_text("NUR EIN WEG…", 540, 1650, 120, t, T["ratte_end"] + 0.5, "#ff2a3d", glow=True)
-    z = lerp(2.15, 2.35, ease(k))
+    over += pop_text("NUR EIN WEG…", 540, 1650, 120, t, t0 + 0.1, "#ff2a3d", glow=True)
+    z = lerp(2.2, 2.35, ease(k))
     sh = 8 * math.sin(t * 47)
     return s, (BELLY[0] + 80 + sh, BELLY[1] - 130, z), over
 
 
 SHOTS = [
-    (0.0, shot_hook), (T["das_ist"] - 0.1, shot_title), (T["holland"] - 0.1, shot_holland), (T["sie_binden"] - 0.1, shot_bind),
+    (0.0, shot_hook), (T["was"] - 0.1, shot_heat), (T["das_ist"] - 0.1, shot_title), (T["holland"] - 0.1, shot_holland), (T["sie_binden"] - 0.1, shot_bind),
     (T["dann"] - 0.1, shot_place), (T["du_spuerst"] - 0.1, shot_claws), (T["jetzt"] - 0.1, shot_coals), (T["die_ratte"] - 0.1, shot_panic),
     (T["es_gibt"] - 0.1, shot_down), (T["und_sie"] - 0.1, shot_dig), (T["schlimmste"] - 0.15, shot_real), (T["und_george"] - 0.1, shot_orwell),
-    (T["ein_end"] - 0.1, shot_loop),
+    (T["ein_end"] - 0.1, shot_calm), (T["und_nur"] - 0.1, shot_loop),
 ]

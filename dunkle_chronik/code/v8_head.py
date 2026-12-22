@@ -55,7 +55,7 @@ for key, word, ap in [
     ("durch", "Durch", 32.4), ("und_sie", "Und", 33.7), ("graben", "graben", 35.1), ("schreist", "schreist", 35.9), ("aber", "Aber", 36.7),
     ("schlimmste", "Schlimmste", 38.3), ("legende", "Legende", 39.7), ("gouverneur", "Gouverneur", 40.4), ("sonoy", "Sonoy", 41.5),
     ("wirklich", "wirklich", 42.5), ("j1570", "1570", 43.4), ("und_george", "Und", 44.7), ("orwell", "Orwell", 45.2), ("albtraum", "Albtraum", 46.9),
-    ("buch", "Buch", 48.0), ("j1984", "1984", 48.35), ("ein_end", "Ein", 49.95), ("ratte_end", "Ratte", 51.1), ("draussen", "draußen", 53.1)]:
+    ("buch", "Buch", 48.0), ("j1984", "1984", 48.35), ("ein_end", "Ein", 49.95), ("ratte_end", "Ratte", 51.1), ("und_nur", "Und", 51.6), ("draussen", "draußen", 53.1)]:
     T[key] = wn(word, ap)
 
 IMPACTS = [(0.02, 0.6), (T["ratte0"], 0.5), (T["erhitzt"], 0.6), (T["rattenfolter"], 0.5), (T["fest"], 0.6), (T["bauch1"], 0.4),
