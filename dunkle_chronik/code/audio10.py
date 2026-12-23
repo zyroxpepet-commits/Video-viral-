@@ -671,6 +671,8 @@ k2 = int(0.05 * SR)
 duck2 = np.convolve(duck2, np.ones(k2) / k2, mode="same")
 mix = voice * 1.8 + music * duck * 1.1 + sfx * 0.62 * duck2 + scr * 1.25 * duck2 + muff * 0.75 * duck2
 mix = mix[:int(DUR * SR)]
-mix = np.tanh(mix * 1.1) / np.tanh(1.1)
+mix = mix * 0.42          # headroom: no saturation on the voice
+mix = np.tanh(mix)
+mix = mix / np.abs(mix).max() * 0.89
 wavfile.write(out_path, SR, (mix * 32767 * 0.95).astype(np.int16))
 print("ok", out_path)
