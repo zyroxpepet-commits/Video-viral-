@@ -1,0 +1,103 @@
+{
+ "T": {
+  "meer0": 1.14,
+  "unter0": 2.5,
+  "hindurch0": 3.22,
+  "wie": 3.86,
+  "hindurchgezogen": 5.94,
+  "hollaendische": 7.14,
+  "siebzehntes": 8.45,
+  "du_hast": 9.78,
+  "offizier": 10.42,
+  "widersprochen": 10.9,
+  "sie_fesseln": 11.62,
+  "haende": 12.66,
+  "links": 13.7,
+  "rechts": 14.82,
+  "unter1": 15.38,
+  "dann0": 16.82,
+  "stoss": 17.525,
+  "eiskaltes": 18.245,
+  "schwarz": 19.925,
+  "das_seil": 20.485,
+  "tiefer0": 22.485,
+  "tiefer1": 23.685,
+  "ueber": 24.405,
+  "schiffsboden": 25.365,
+  "muscheln": 26.965,
+  "scharf": 27.685,
+  "messer": 28.325,
+  "du_haeltst": 28.885,
+  "zehn": 30.085,
+  "zwanzig": 31.1,
+  "dreissig": 31.91,
+  "deine": 32.555,
+  "brennt": 33.195,
+  "schreien": 34.235,
+  "wasser1": 35.595,
+  "dann1": 36.315,
+  "reisst": 36.555,
+  "oben": 38.635,
+  "hustest": 39.595,
+  "lebst": 40.58,
+  "noch0": 41.22,
+  "und_dann": 41.7,
+  "befehl": 42.74,
+  "noch1": 43.38,
+  "schlimmste": 44.5,
+  "regeln": 46.66,
+  "dreihundert": 48.74,
+  "lang": 49.7,
+  "sie_end": 50.1,
+  "meer_end": 51.22,
+  "seil_end": 52.02,
+  "spannt": 52.5
+ },
+ "impacts": [
+  [
+   0.02,
+   0.6
+  ],
+  [
+   2.5,
+   0.6
+  ],
+  [
+   10.9,
+   0.5
+  ],
+  [
+   17.525,
+   0.8
+  ],
+  [
+   19.925,
+   0.4
+  ],
+  [
+   26.965,
+   0.4
+  ],
+  [
+   33.195,
+   0.5
+  ],
+  [
+   38.635,
+   0.8
+  ],
+  [
+   43.38,
+   0.9
+  ],
+  [
+   48.74,
+   0.5
+  ],
+  [
+   51.22,
+   0.6
+  ]
+ ],
+ "dur": 54.4
+}
