@@ -1,5 +1,5 @@
 import sys, json
-sys.argv = ["x", "../v10/words_off.json", "../v10/cov.jsonl"]
+sys.argv = ["x", "../v10b/words_off.json", "../v10b/cov.jsonl"]
 import video10 as V
 from lib import grad_defs
 t = 1.0
@@ -19,4 +19,4 @@ svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewB
        '<text x="540" y="1800" font-family="RC" font-weight="700" font-size="36" text-anchor="middle" fill="#fff" opacity="0.7">@dunkle.chronik · FOLTER NR. 10</text>',
        '</svg>']
 s = "".join(svg).replace("__DEFS__", V.DEFS.replace("__GRADS__", grad_defs()), 1)
-open("../v10/cover.jsonl", "w").write(json.dumps(s) + "\n")
+open("../v10b/cover.jsonl", "w").write(json.dumps(s) + "\n")

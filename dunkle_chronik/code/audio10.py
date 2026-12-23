@@ -669,7 +669,7 @@ scr = norm(scr, 0.95)
 duck2 = 1 - 0.72 * np.clip(envv / (envv.max() * 0.2), 0, 1)
 k2 = int(0.05 * SR)
 duck2 = np.convolve(duck2, np.ones(k2) / k2, mode="same")
-mix = voice * 1.8 + music * duck * 1.0 + sfx * 0.55 * duck2 + scr * 1.05 * duck2 + muff * 0.75 * duck2
+mix = voice * 1.8 + music * duck * 1.1 + sfx * 0.62 * duck2 + scr * 1.25 * duck2 + muff * 0.75 * duck2
 mix = mix[:int(DUR * SR)]
 mix = np.tanh(mix * 1.1) / np.tanh(1.1)
 wavfile.write(out_path, SR, (mix * 32767 * 0.95).astype(np.int16))
