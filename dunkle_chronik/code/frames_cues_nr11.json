@@ -1,0 +1,136 @@
+{
+ "T": {
+  "zwei": 0.98,
+  "booten": 1.14,
+  "honig0": 2.66,
+  "bis": 3.22,
+  "insekten0": 3.54,
+  "kommen": 4.02,
+  "wie": 4.66,
+  "lebendigem": 5.94,
+  "verfaulen": 7.17,
+  "persien": 7.97,
+  "vierhundert": 8.61,
+  "du_hast": 10.05,
+  "bruder": 10.53,
+  "koenigs": 10.93,
+  "getoetet": 11.33,
+  "sie_legen": 11.81,
+  "boot1": 12.61,
+  "zweites": 13.09,
+  "drauf": 14.53,
+  "kopf": 14.93,
+  "haende": 15.57,
+  "fuesse": 16.37,
+  "heraus": 17.01,
+  "dann_zw": 17.41,
+  "trinken": 18.37,
+  "milch": 18.85,
+  "honig1": 19.33,
+  "immer0": 19.89,
+  "immer1": 20.38,
+  "schlecht": 21.58,
+  "sie_best": 22.14,
+  "gesicht": 23.02,
+  "honig2": 23.42,
+  "lassen": 24.06,
+  "sonne": 24.7,
+  "zuerst": 25.34,
+  "fliege": 26.14,
+  "zehn": 26.78,
+  "hundert": 27.42,
+  "dann_w": 27.82,
+  "wespen": 28.22,
+  "du_kannst": 28.78,
+  "verjagen": 29.42,
+  "du_kannst2": 30.07,
+  "bewegen": 30.87,
+  "im_boot": 31.35,
+  "dreck": 32.71,
+  "faulen0": 33.75,
+  "dann_f": 34.15,
+  "dein": 34.63,
+  "faulen1": 35.35,
+  "waehrend": 35.83,
+  "lebst": 36.39,
+  "jeden": 36.95,
+  "morgen0": 37.19,
+  "fuettern": 38.39,
+  "nicht": 39.35,
+  "retten": 39.91,
+  "sondern": 40.31,
+  "stirbst": 41.51,
+  "ein_tag": 42.07,
+  "fuenf": 42.59,
+  "zehn_t": 43.47,
+  "nach": 44.11,
+  "plutarch": 44.27,
+  "mithridates": 45.71,
+  "siebzehn": 46.75,
+  "durch": 47.55,
+  "am": 47.87,
+  "siebzehnten": 48.03,
+  "endlich": 49.23,
+  "atmen": 49.87,
+  "als": 50.35,
+  "abnahmen": 51.31,
+  "insekten1": 52.19,
+  "uebernommen": 53.15,
+  "und_am": 53.63,
+  "morgen1": 54.27,
+  "naechsten": 55.31,
+  "und_w": 55.79,
+  "heisst": 56.19
+ },
+ "impacts": [
+  [
+   0.02,
+   0.6
+  ],
+  [
+   1.14,
+   0.4
+  ],
+  [
+   3.22,
+   0.7
+  ],
+  [
+   11.33,
+   0.5
+  ],
+  [
+   13.69,
+   0.6
+  ],
+  [
+   21.58,
+   0.3
+  ],
+  [
+   28.22,
+   0.8
+  ],
+  [
+   34.63,
+   0.6
+  ],
+  [
+   36.39,
+   0.5
+  ],
+  [
+   46.75,
+   0.5
+  ],
+  [
+   49.87,
+   0.5
+  ],
+  [
+   51.31,
+   0.7
+  ]
+ ],
+ "dur": 57.53
+}

@@ -49,7 +49,7 @@ last_speech = (n - 1 - next(i for i in range(n) if not sil[n - 1 - i])) * 0.01
 print('first speech %.2f  last speech %.2f  duration %.2f' % (first_speech, last_speech, dur))
 
 # ---- chunking at silences (<= ~15 s)
-cand = [(a, b) for a, b in pauses if b - a >= 0.15 and a > 0.3 and b < dur - 0.2]
+cand = [(a, b) for a, b in pauses if b - a >= 0.10 and a > 0.3 and b < dur - 0.2]
 cuts = []
 start = 0.0
 while dur - start > 17.0:
