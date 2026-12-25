@@ -26,13 +26,24 @@ def body_path(inset=0):
         f(MX + w), f(TOP + 90), f(MX + w * 0.9), f(TOP + 20 + inset), f(MX + w * 0.55), f(TOP + inset)))
 
 
-def spike_cone(x, y, r, glow=0.0, s=1.0):
-    """spike seen point-on: cone with highlight."""
-    o = '<circle cx="%s" cy="%s" r="%s" fill="#2a2c34" stroke="#8a8e9c" stroke-width="2"></circle>' % (f(x), f(y), f(r * s))
-    o += '<path d="M%s %s L %s %s L %s %s Z" fill="#c8ccd8" opacity="0.8"></path>' % (f(x - r * 0.5 * s), f(y + r * 0.3 * s), f(x), f(y - r * 0.2 * s), f(x + r * 0.1 * s), f(y + r * 0.6 * s))
-    o += '<circle cx="%s" cy="%s" r="%s" fill="#fff"></circle>' % (f(x), f(y), f(r * 0.22 * s))
+def spike_cone(x, y, r, glow=0.0, s=1.0, dirx=None, diry=0.55):
+    """metal spike seen in 3/4 view: base ring + long pointed cone (no round dots)."""
+    if dirx is None:
+        dirx = 0.6 if x < MX else (-0.6 if x > MX else 0.25)
+    L = r * 2.6 * s
+    n = math.hypot(dirx, diry)
+    ux, uy = dirx / n, diry / n
+    px, py = -uy, ux
+    bw = r * 0.62 * s
+    tip = (x + ux * L, y + uy * L)
+    o = '<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="#15161c" stroke="#5a5e6c" stroke-width="1.5"></ellipse>' % (f(x), f(y), f(bw * 1.15), f(bw * 0.8))
+    o += '<path d="M%s %s L %s %s L %s %s Z" fill="#8a8e9c" stroke="#24262e" stroke-width="1.5" stroke-linejoin="round"></path>' % (
+        f(x + px * bw), f(y + py * bw), f(tip[0]), f(tip[1]), f(x - px * bw), f(y - py * bw))
+    o += '<path d="M%s %s L %s %s L %s %s Z" fill="#e4e8f2" opacity="0.85"></path>' % (
+        f(x + px * bw * 0.7), f(y + py * bw * 0.7), f(tip[0]), f(tip[1]), f(x + px * bw * 0.1), f(y + py * bw * 0.1))
     if glow > 0:
-        o += '<circle cx="%s" cy="%s" r="%s" fill="#ff2a3d" opacity="%s" filter="url(#glow)"></circle>' % (f(x), f(y), f(r * 0.7 * s), f(glow))
+        o += '<path d="M%s %s L %s %s" stroke="#ff6a7a" stroke-width="2.5" opacity="%s" stroke-linecap="round"></path>' % (
+            f(x + ux * L * 0.65), f(y + uy * L * 0.65), f(tip[0]), f(tip[1]), f(glow))
     return o
 
 
@@ -44,7 +55,7 @@ def spike_side(x, y, ln, ang, glow=0.0):
     o = '<path d="M%s %s L %s %s L %s %s Z" fill="#b8bcc8" stroke="#2a2c34" stroke-width="1.5"></path>' % (
         f(x + px * 7), f(y + py * 7), f(tip[0]), f(tip[1]), f(x - px * 7), f(y - py * 7))
     if glow > 0:
-        o += '<circle cx="%s" cy="%s" r="6" fill="#ff2a3d" opacity="%s" filter="url(#glow)"></circle>' % (f(tip[0]), f(tip[1]), f(glow))
+        o += '<path d="M%s %s L %s %s" stroke="#ff6a7a" stroke-width="2.5" opacity="%s"></path>' % (f(x + c * ln * 0.6), f(y + s_ * ln * 0.6), f(tip[0]), f(tip[1]), f(glow))
     return o
 
 
@@ -89,7 +100,7 @@ def door(side, k, glow=0.0, t=0.0):
             for col in range(2):
                 u = (col + 0.5) / 2
                 sx = hinge + side * w * u
-                o.append(spike_cone(sx, yy, 16, glow, max(0.3, abs(cw))))
+                o.append(spike_cone(sx, yy, 23, glow, max(0.45, abs(cw)), dirx=-side * 0.9, diry=0.35))
     return "".join(o)
 
 
@@ -99,7 +110,12 @@ def maiden(t, k_open=1.0, glow=0.0, face_glow=0.0, inner="", xray=False, spikes_
     o.append('<path d="%s" fill="url(#mIron)" stroke="#ff2d55" stroke-width="4"></path>' % body_path())
     o.append('<path d="%s" fill="url(#mIn)"></path>' % body_path(18))
     for (x, y) in BACK_SPIKES:
-        o.append(spike_cone(x, y, 13, glow * 0.8))
+        o.append(spike_cone(x, y, 19, glow * 0.8))
+    if not xray:
+        for row in range(7):
+            yy = TOP + 170 + row * 100
+            o.append(spike_side(MX - MW / 2 + 20, yy, 66, 8, glow))
+            o.append(spike_side(MX + MW / 2 - 20, yy, 66, 172, glow))
     o.append(maiden_face(face_glow))
     o.append(inner)
     if xray:
@@ -107,7 +123,7 @@ def maiden(t, k_open=1.0, glow=0.0, face_glow=0.0, inner="", xray=False, spikes_
         o.append('<path d="%s" fill="#16181e" opacity="0.55" stroke="#ff2d55" stroke-width="4"></path>' % body_path())
         for row in range(7):
             yy = TOP + 160 + row * 105
-            ln = 34 + 22 * spikes_in
+            ln = 50 + 24 * spikes_in
             o.append(spike_side(MX - MW / 2 + 22, yy, ln, 0, glow))
             o.append(spike_side(MX + MW / 2 - 22, yy, ln, 180, glow))
     else:
