@@ -1,0 +1,75 @@
+{
+ "T": {
+  "umdrehung": 0.74,
+  "und0": 1.78,
+  "schultern": 2.42,
+  "heraus": 3.46,
+  "wie": 4.26,
+  "streckbank": 6.1,
+  "nuernberg": 7.54,
+  "jahr": 8.5,
+  "man": 10.0,
+  "gestohlen": 11.2,
+  "nein": 12.88,
+  "sie_legen": 13.44,
+  "holzbank": 14.48,
+  "haende": 15.44,
+  "fuesse": 16.695,
+  "festgebunden": 18.135,
+  "am": 19.255,
+  "walze": 20.295,
+  "kurbel": 22.055,
+  "er": 22.855,
+  "dreht": 23.015,
+  "arme": 24.055,
+  "beine": 25.735,
+  "muskel": 27.335,
+  "brennt": 27.815,
+  "neben": 28.415,
+  "schreiber": 29.615,
+  "wort": 32.175,
+  "und_das": 32.655,
+  "schlimmste": 33.055,
+  "gestanden": 34.895,
+  "unschuldig": 36.415,
+  "denn": 37.455,
+  "gestand": 38.255,
+  "fuer": 38.975,
+  "es_end": 39.775
+ },
+ "impacts": [
+  [
+   1.78,
+   0.4
+  ],
+  [
+   3.46,
+   0.8
+  ],
+  [
+   8.5,
+   0.4
+  ],
+  [
+   11.2,
+   0.4
+  ],
+  [
+   18.135,
+   0.4
+  ],
+  [
+   23.015,
+   0.8
+  ],
+  [
+   27.815,
+   0.5
+  ],
+  [
+   36.415,
+   0.5
+  ]
+ ],
+ "dur": 40.8
+}
