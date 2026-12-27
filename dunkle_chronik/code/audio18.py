@@ -777,6 +777,51 @@ for key in ["wie", "auf", "du", "fesseln", "die", "eiskaltes", "zehn", "auf2", "
 big_splash(T["loop"], 0.6)
 uw_scream(T["loop"] + 0.05, 0.7, 30, 0.7, 800)
 
+# ======== MORE screams & struggle underwater (user request) ========
+def thrash(sec, g=0.4, seed=0):
+    """muffled body hitting water / hull + bubble burst"""
+    r = np.random.default_rng(seed); d = 0.35; tt = t_(d)
+    x = lp(r.standard_normal(len(tt)), 900) * np.exp(-tt / 0.08) + 0.6 * boom(d, 90, 50)[:len(tt)]
+    put(sfx, sec, norm(x), g)
+    blub(sec + 0.05, g * 0.8, seed + 100)
+
+
+def gurgle(sec, d=0.8, g=0.4, seed=0):
+    r = np.random.default_rng(seed); t = sec
+    while t < sec + d:
+        blub(t, g * r.uniform(0.6, 1.0), int(r.integers(1000))); t += r.uniform(0.05, 0.12)
+
+
+# hook: constant panic
+for i, ts in enumerate([0.05, 1.1, 2.2, 3.3]):
+    uw_scream(ts, 0.95, 200 + i, 1.0, 780 + 30 * i)
+for i in range(10):
+    thrash(0.2 + i * 0.42, 0.35, 210 + i)
+gurgle(0.6, 1.2, 0.35, 220); gurgle(2.8, 1.0, 0.35, 221)
+# overboard: sailor screams while falling
+scream(T["stossen"] + 0.1, 0.9, 230, 1.2, 520)
+scream(T["meer"] - 0.3, 0.7, 231, 0.6, 560)
+# dragged under the hull: screams every ~1.1 s, thrashing, choking
+tc = T["eiskaltes"] - 0.05; k = 0
+while tc < T["auf2"] - 0.3:
+    uw_scream(tc, 0.9, 240 + k, 0.9 + 0.2 * (k % 2), 760 + 40 * (k % 3)); tc += 1.05; k += 1
+for i in range(int((T["auf2"] - T["eiskaltes"]) / 0.33)):
+    thrash(T["eiskaltes"] + 0.1 + i * 0.33, 0.22, 270 + i)
+gurgle(T["luft"], 1.4, 0.45, 300); gurgle(T["dreissig"], 1.2, 0.5, 301)
+for key in ("zehn", "zwanzig", "dreissig"):
+    uw_scream(T[key] + 0.35, 1.0, 310 + len(key), 1.0, 820)
+# hauled up: screaming for air
+scream(T["auf2"] + 0.7, 0.8, 320, 1.0, 480)
+scream(T["keuchst"] - 0.1, 0.5, 321, 0.7, 430)
+# "noch einmal": sailor begs/screams, then dragged again
+scream(T["noch"] + 0.5, 0.85, 322, 1.2, 540)
+big_splash(T["viele"] - 0.25, 0.6)
+uw_scream(T["viele"] - 0.1, 0.9, 323, 1.2, 800)
+gurgle(T["viele"] + 0.3, 1.5, 0.35, 324)
+# crew roars above
+crowd_roar(T["auf2"] + 0.5, 1.4, 0.3, 325)
+jeer(T["und_der"], 1.2, 0.3, 326)
+
 muff = _fc(muff, ir_d)[:N] * 0.2 + muff
 muff = norm(muff, 0.9)
 
@@ -809,7 +854,7 @@ duck2 = 1 - 0.72 * np.clip(envv / (envv.max() * 0.2), 0, 1)
 k2 = int(0.05 * SR)
 duck2 = np.convolve(duck2, np.ones(k2) / k2, mode="same")
 BZG = 0.7
-mix = voice * 1.8 + music * duck * 1.1 + sfx * 0.78 * duck2 + scr * 1.25 * duck2 + muff * 0.75 * duck2 + bz * BZG * duck
+mix = voice * 1.8 + music * duck * 1.1 + sfx * 0.78 * duck2 + scr * 1.25 * duck2 + muff * 0.8 * (0.4 + 0.6 * duck2) + bz * BZG * duck
 mix = mix[:int(DUR * SR)]
 mix = mix * 0.42          # headroom: no saturation on the voice
 mix = np.tanh(mix)
