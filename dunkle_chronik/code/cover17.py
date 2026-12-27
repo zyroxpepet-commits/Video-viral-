@@ -1,23 +1,21 @@
-"""Cover Nr.17: hook image + titles"""
-import sys
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
-D = sys.argv[1]; F = "/tmp/claude-0/s/784605706384/scratchpad/zip/video8_code/work/fonts/Montserrat-Black.ttf"
-im = Image.open(D + "/sel/01_hook.jpg").convert("RGB")
-s = 1920 / im.height * 1.12; im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
-x0 = (im.width - 1080) // 2; im = im.crop((x0, 120, x0 + 1080, 2040))
-im = im.filter(ImageFilter.UnsharpMask(2.2, 90, 2)); im = ImageEnhance.Contrast(im).enhance(1.12)
-ov = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-for y in range(560):
-    d.line((0, y, 1080, y), fill=(0, 0, 0, int(200 * (1 - y / 560))))
-im = Image.alpha_composite(im.convert("RGBA"), ov); d = ImageDraw.Draw(im)
-def t(s, y, size, col):
-    f = ImageFont.truetype(F, size); w = d.textlength(s, font=f)
-    while w > 1020:
-        size -= 4; f = ImageFont.truetype(F, size); w = d.textlength(s, font=f)
-    d.text(((1080 - w) / 2, y), s, font=f, fill=col, stroke_width=10, stroke_fill=(0, 0, 0))
-t("ZU KLEINES BROT?", 110, 104, (255, 255, 255))
-t("AB IN DEN FLUSS!", 240, 124, (255, 60, 50))
-t("DAS BÄCKERSCHUPFEN – ES GAB ES WIRKLICH", 400, 56, (255, 214, 0))
-f = ImageFont.truetype(F, 34); s = "@dunkle.chronik · FOLTER NR. 17"
-d.text(((1080 - d.textlength(s, font=f)) / 2, 1820), s, font=f, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0))
-im.convert("RGB").save(D + "/cover.jpg", quality=95)
+import sys, json
+sys.argv = ["x", "../v17/words_off.json", "../v17/cov.jsonl"]
+import video17 as V
+from lib import grad_defs
+t = 0.4
+world = V.underwater(t)
+so, head = V.caged(t, 540, 1500, "scream", 3, rope_to=(510, 200))
+world += so + V.bubbles(t, head[0] + 40, head[1], 26, 7, 50, 380) + V.surface(t, 0.2)
+cx, cy, z = 545, 1200, 2.3
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">', "__DEFS__",
+       '<rect width="1080" height="1920" fill="#000"></rect>',
+       '<g transform="translate(540 960) scale(%s) translate(%s %s)">%s</g>' % (z, -cx, -cy, world),
+       '<rect width="1080" height="1920" fill="url(#vig)"></rect>',
+       '<rect width="1080" height="560" fill="url(#fadeTop)"></rect><rect y="1350" width="1080" height="570" fill="url(#fadeTop)" transform="rotate(180 540 1635)"></rect>',
+       V.txt("ZU KLEINES BROT?", 540, 200, 96, "#fff", "Anton", stroke=14),
+       '<g filter="url(#glowBig)">' + V.txt("AB IN DEN FLUSS!", 540, 330, 120, "#ff2a3d", "Anton", stroke=16) + '</g>',
+       V.txt("DAS BÄCKERSCHUPFEN – ES GAB ES WIRKLICH", 540, 440, 58, "#ffb21a", "Anton", stroke=14),
+       '<text x="540" y="1800" font-family="RC" font-weight="700" font-size="36" text-anchor="middle" fill="#fff" opacity="0.7">@dunkle.chronik · FOLTER NR. 17</text>',
+       '</svg>']
+s = "".join(svg).replace("__DEFS__", V.DEFS.replace("__GRADS__", grad_defs()), 1)
+open("../v17/cover.jsonl", "w").write(json.dumps(s) + "\n")
