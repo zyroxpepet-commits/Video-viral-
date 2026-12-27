@@ -95,7 +95,7 @@ def hull_y(x):
     return KEEL
 
 
-def ship(t, flag=False, glow_rope=0.0, rope=True, barn_glow=0.0, tilt=0.0):
+def ship(t, flag=False, glow_rope=0.0, rope=True, barn_glow=0.0, tilt=0.0, pull=1.0, haul=True):
     o = ['<g transform="rotate(%s 540 %s)">' % (f(tilt + 1.2 * math.sin(t * 0.9)), DECK)]
     # mast + sails
     o.append('<rect x="520" y="-700" width="30" height="%s" fill="#4a2e18"></rect>' % (DECK + 700))
@@ -124,7 +124,10 @@ def ship(t, flag=False, glow_rope=0.0, rope=True, barn_glow=0.0, tilt=0.0):
         o.append('<path d="M 230 %s L 850 %s" stroke="#ff2a3d" stroke-width="30" opacity="%s" filter="url(#glow)"></path>' % (KEEL + 10, KEEL + 10, f(barn_glow)))
     o.append('</g>')
     if rope:
-        o.append(keel_rope(glow_rope))
+        o.append(keel_rope(glow_rope, 1.0, -t * 160 * pull))
+        if haul:
+            o.append(haulers(t, [1000, 900, 800, 700], 1, pull))
+            o.append(feeder(t, 70, pull))
     return "".join(o)
 
 
@@ -139,14 +142,56 @@ def rope_at(p):
     return (lerp(a[0], b[0], u), lerp(a[1], b[1], u)), math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
 
 
-def keel_rope(glow=0.0, upto=1.0):
+def keel_rope(glow=0.0, upto=1.0, off=0.0):
     pts = [rope_at(i / 60 * upto)[0] for i in range(61)]
     d = "M " + " L ".join("%s %s" % (f(x), f(y)) for x, y in pts)
     o = ''
     if glow > 0:
         o += '<path d="%s" stroke="#ff2a3d" stroke-width="18" fill="none" opacity="%s" filter="url(#glow)"></path>' % (d, f(glow))
-    o += '<path d="%s" stroke="#d8b070" stroke-width="7" fill="none" stroke-dasharray="14 5"></path>' % d
+    o += '<path d="%s" stroke="#d8b070" stroke-width="7" fill="none" stroke-dasharray="14 5" stroke-dashoffset="%s"></path>' % (d, f(off))
     return o
+
+
+ROPE_Y = DECK - 64 - 235
+
+
+def hauler_pose(x, face, ph, pull):
+    lean = 34 * pull
+    y = DECK - 64
+    P = stand(x, y, face)
+    P["ankle"] = (x + 60 * face, y - 10); P["knee"] = (x + 40 * face, y - 105)
+    P["ankle2"] = (x - 50 * face, y - 10); P["knee2"] = (x - 30 * face, y - 110)
+    P["hip"] = (x - 6 * face * pull, y - 190)
+    P["neck"] = (x - lean * face, y - 355); P["shoulder"] = (x - lean * face, y - 338); P["head"] = (x - (lean + 6) * face, y - 415)
+    a = math.sin(ph) * pull
+    P["hand"] = (x + (52 + 34 * a) * face, ROPE_Y); P["hand2"] = (x + (52 - 34 * a) * face + 30 * face, ROPE_Y)
+    sx, sy = P["shoulder"]
+    P["elbow"] = ((sx + P["hand"][0]) / 2 - 6 * face, (sy + ROPE_Y) / 2 + 28); P["elbow2"] = ((sx + P["hand2"][0]) / 2, (sy + ROPE_Y) / 2 + 24)
+    return P
+
+
+def haulers(t, xs, face=1, pull=1.0, expr="scream"):
+    """sailors hauling the keel rope on the deck (rope comes over the rail on the right)."""
+    rail = (HULL_R + 70, DECK - 96)
+    o = ['<path d="M %s %s L %s %s L %s %s" stroke="#d8b070" stroke-width="8" fill="none" stroke-dasharray="14 5" stroke-dashoffset="%s"></path>' % (
+        f(HULL_R + 110), f(DECK - 90), f(rail[0]), f(ROPE_Y), f(min(xs) - 120), f(ROPE_Y + 30), f(-t * 160 * pull))]
+    for i, x in enumerate(xs):
+        P = hauler_pose(x, face, t * 7 * (0.4 + 0.6 * pull) + i * 1.3, max(0.15, pull))
+        o.append(character(P, face, "crowd", expr if pull > 0.5 else "stern", hat="cap" if i % 2 else "gugel", t=t))
+    # coiled slack behind them
+    cx = min(xs) - 150
+    for k in range(3):
+        o.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="#c8a070" stroke-width="6"></ellipse>' % (f(cx), DECK - 70 - k * 8, 60 - k * 10, 14))
+    return "".join(o)
+
+
+def feeder(t, x, pull=1.0):
+    """executioner at the left rail feeding the rope down."""
+    E = stand(x, DECK - 64, -1)
+    hy = ROPE_Y + 60 + 20 * math.sin(t * 5) * pull
+    E["elbow"] = (x - 40, DECK - 300); E["hand"] = (x - 80, hy); E["elbow2"] = (x - 30, DECK - 290); E["hand2"] = (x - 70, hy + 30)
+    o = '<path d="M %s %s L %s %s" stroke="#d8b070" stroke-width="7" stroke-dasharray="14 5" stroke-dashoffset="%s"></path>' % (f(x - 75), f(hy), -40, DECK - 70, f(-t * 160 * pull))
+    return o + character(E, -1, "exec", "stern", t=t)
 
 
 def sea(t, light=1.0):
@@ -259,43 +304,70 @@ def shot_deck(t, t0, t1):
 def shot_bind(t, t0, t1):
     u = (t - t0) / (t1 - t0)
     if t < T["seil1"] - 0.15:
-        w = '<rect x="-1500" y="-1500" width="4080" height="4000" fill="#0a0608"></rect><circle cx="540" cy="960" r="700" fill="#14304a" opacity="0.7" filter="url(#xBlur14)"></circle>'
-        body, head = sailor(t, "fear", True, 1.0)
+        w = deck_bg(t)
+        P = stand(460, DECK - 64, 1)
+        P["elbow"] = (490, DECK - 290); P["hand"] = (476, DECK - 380); P["elbow2"] = (440, DECK - 290); P["hand2"] = (462, DECK - 376)
+        w += character(P, 1, "victim", "fear", t=t)
+        wrap = clamp((t - t0) / (T["seil1"] - 0.2 - t0))
+        for k in range(int(1 + 4 * wrap)):
+            w += '<ellipse cx="469" cy="%s" rx="22" ry="7" fill="none" stroke="#d8b070" stroke-width="6"></ellipse>' % (DECK - 392 + k * 7)
+        E = stand(640, DECK - 64, -1)
+        ang = t * 9
+        E["elbow"] = (590, DECK - 300); E["hand"] = (480 + 26 * math.cos(ang), DECK - 385 + 14 * math.sin(ang))
+        E["elbow2"] = (600, DECK - 280); E["hand2"] = (500 - 20 * math.cos(ang), DECK - 360 - 10 * math.sin(ang))
+        w += character(E, -1, "exec", "stern", t=t)
+        w += '<path d="M %s %s Q 560 %s 620 %s" stroke="#d8b070" stroke-width="6" fill="none"></path>' % (f(E["hand"][0]), f(E["hand"][1]), DECK - 250, DECK - 140)
         g = clamp((t - T["haende"] + 0.2) / 0.3)
-        w += '<g transform="translate(540 700) scale(1.9)">%s</g>' % body
         if g > 0:
-            w += '<circle cx="545" cy="725" r="60" fill="none" stroke="#ff2a3d" stroke-width="10" opacity="%s" filter="url(#glow)"></circle>' % f(g)
+            w += '<circle cx="469" cy="%s" r="46" fill="none" stroke="#ff2a3d" stroke-width="8" opacity="%s" filter="url(#glow)"></circle>' % (DECK - 380, f(g * (0.6 + 0.4 * math.sin(t * 10))))
         over = pop_text("HÄNDE GEFESSELT", 540, 1640, 110, t, T["haende"] - 0.1, "#fff", glow=True)
-        return w, (540, 1000, 1.0), over
+        return w, (540, DECK - 300, lerp(1.9, 2.2, u)), over
     k = clamp((t - T["seil1"] + 0.1) / (T["seite0"] + 0.6 - T["seil1"]))
     w = sea(t, 0.9) + ship(t, rope=False)
-    w += keel_rope(0.8, ease(k))
+    w += keel_rope(0.8, ease(k), -t * 100)
+    w += haulers(t, [1000, 900, 800, 700], 1, 0.8) + feeder(t, 70, 0.8)
     (x, y), _ = rope_at(ease(k))
     w += '<circle cx="%s" cy="%s" r="18" fill="#ff2a3d" filter="url(#glow)"></circle>' % (f(x), f(y))
     w += waves_top(t, 0.25)
     over = pop_text("VON SEITE ZU SEITE", 540, 1640, 96, t, T["seite0"] - 0.3, "#ffb21a", glow=True)
-    return w, (540, 450, 0.6), over
+    return w, (540, 420, 0.62), over
 
 
 def shot_push(t, t0, t1):
-    k = clamp((t - T["stossen"] - 0.1) / 0.9)
-    w = sea(t, 0.8) + ship(t)
-    w += crew(t, [100, 230, 820, 950], shout=True, captain_x=680, cap_point=1.0 if t > T["stossen"] else 0.0, cap_expr="stern")
-    x = lerp(-10, -140, k); y = lerp(DECK - 64, SURF + 200, k * k)
-    if k <= 0:
-        V = stand(-10, DECK - 64, -1)
-        w += character(V, -1, "victim", "fear", t=t)
-    else:
-        body, head = sailor(t, "scream", True, 0.0)
-        w += '<g transform="translate(%s %s) rotate(%s) scale(0.8)">%s</g>' % (f(x), f(y - 380), f(lerp(0, -140, k)), body)
-    w += waves_top(t, 0.3) + splash(t, -130, SURF, T["meer"] - 0.05)
+    k = clamp((t - T["stossen"] - 0.15) / 0.8)
+    w = sea(t, 0.8) + ship(t, haul=False)
+    w += haulers(t, [1000, 900, 800, 700], 1, 0.25, "grin")
+    w += crowd_bank(t, [380, 500], DECK - 64, 0.72, torches=False, point=True, shout=True, seed=9)
+    shove = clamp((t - T["stossen"] + 0.1) / 0.25)
+    E = stand(260, DECK - 64, -1)
+    E["elbow"] = (lerp(240, 200, shove), DECK - 290); E["hand"] = (lerp(230, 140, shove), DECK - 300)
+    E["elbow2"] = (lerp(250, 210, shove), DECK - 270); E["hand2"] = (lerp(236, 150, shove), DECK - 270)
+    E["neck"] = (lerp(256, 236, shove), DECK - 434); E["head"] = (lerp(250, 226, shove), DECK - 494)
+    w += character(E, -1, "exec", "stern", t=t)
+    x = lerp(110, -120, k); y = lerp(DECK - 64, SURF + 260, k * k)
+    body, head = sailor(t, "fear" if k <= 0 else "scream", True, 0.0 if k > 0 else 1.0)
+    w += '<g transform="translate(%s %s) rotate(%s) scale(0.82)">%s</g>' % (f(x), f(y - 390), f(lerp(0, -150, k)), body)
+    w += waves_top(t, 0.3) + splash(t, -120, SURF, T["meer"] - 0.05)
     over = pop_text("DIE GANZE MANNSCHAFT", 540, 1600, 90, t, T["mannschaft"] - 0.2, "#fff", glow=True, dur=T["stossen"] - T["mannschaft"])
     over += stamp_red("INS MEER!", t, T["meer"] - 0.1, 1660, 130, 620)
-    return w, (300, 320, 0.7), over
+    z = lerp(1.25, 0.95, ease(clamp((t - T["stossen"]) / 0.8)))
+    return w, (lerp(330, 200, ease(clamp((t - T["stossen"]) / 0.8))), lerp(260, 420, ease(clamp((t - T["stossen"]) / 0.8))), z), over
+
+
+def shot_haul(t, t0, t1):
+    u = (t - t0) / max(0.1, t1 - t0)
+    w = deck_bg(t)
+    w += '<path d="M -1500 %s L 2600 %s" stroke="none"></path>' % (DECK, DECK)
+    w += haulers(t, [900, 760, 620, 480], 1, 1.4)
+    pt = 0.5 + 0.5 * math.sin(t * 6)
+    w += crew(t, [], captain_x=250, cap_point=pt, cap_expr="scream")
+    over = pop_text("ZIEHT!", 540, 1640, 170, t, t0 + 0.05, RED, glow=True)
+    sh = 5 * math.sin(t * 37)
+    return w, (650 + sh, DECK - 260, lerp(1.25, 1.4, u)), over
 
 
 def shot_under(t, t0, t1):
-    u = (t - t0) / (t1 - t0)
+    u = clamp((t - T["eiskaltes"]) / (T["zehn"] - T["eiskaltes"]))
     p = lerp(0.2, 0.47, u)
     bg = clamp((t - T["muscheln"] + 0.1) / 0.3) * (0.5 + 0.5 * math.sin(t * 9))
     w = sea(t, 0.9) + ship(t, barn_glow=bg)
@@ -331,24 +403,36 @@ def shot_count(t, t0, t1):
 
 def shot_up(t, t0, t1):
     k = clamp((t - t0) / 1.3)
-    w = sea(t, 0.9) + ship(t)
-    w += crew(t, [820, 950], shout=True)
+    w = sea(t, 0.9) + ship(t, pull=lerp(1.6, 0.2, k), haul=False)
+    w += haulers(t, [1000, 900, 800, 700], 1, lerp(1.6, 0.3, k)) + feeder(t, 70, 0.3)
     p = lerp(0.8, 0.985, ease(k))
     so, head = sailor_on_rope(t, p, "pain" if k >= 1 else "scream", 1.0, upright=1.0, limp=0.5)
     w += so + waves_top(t, 0.3) + splash(t, 1080, SURF, t0 + 0.6)
+    for c in (T["keuchst"], T["keuchst"] + 0.5):
+        kk = t - c
+        if 0 <= kk < 0.5:
+            r = random.Random(int(c * 10))
+            for i in range(12):
+                a = math.radians(r.uniform(-60, 20)); v = r.uniform(150, 340)
+                w += '<circle cx="%s" cy="%s" r="6" fill="#bfe8ff" opacity="%s"></circle>' % (f(head[0] + 30 + math.cos(a) * v * kk), f(head[1] + 20 + math.sin(a) * v * kk + 300 * kk * kk), f(1 - kk / 0.5))
     over = pop_text("LUFT!", 540, 1600, 150, t, T["hoch"] - 0.1, "#9fdcff", glow=True)
     over += pop_text("DEINE HAUT BRENNT", 540, 1740, 90, t, T["brennt"] - 0.1, RED, glow=True)
-    return w, (900, 380, 0.95), over
+    z = lerp(0.95, 1.5, ease(clamp((t - T["keuchst"] + 0.3) / 0.5)))
+    return w, (lerp(880, head[0] - 60, ease(clamp((t - T["keuchst"] + 0.3) / 0.5))), lerp(380, head[1] + 120, ease(clamp((t - T["keuchst"] + 0.3) / 0.5))), z), over
 
 
 def shot_again(t, t0, t1):
     u = (t - t0) / (t1 - t0)
     w = deck_bg(t)
-    w += crew(t, [-260, -120, 1180, 1320], shout=True)
+    w += haulers(t, [1250, 1130], 1, 0.3)
     K = kneel(330, DECK - 64, 1)
     w += character(shift_pose(K, 3 * math.sin(t * 38), 0), 1, "victim", "pain", t=t)
     pt = ease(clamp((t - T["ruft"] + 0.2) / 0.25))
     w += crew(t, [], captain_x=720, cap_point=pt, cap_expr="scream" if t > T["noch"] - 0.1 else "stern")
+    grab = clamp((t - T["noch"] - 0.2) / 0.4)
+    E = stand(lerp(-100, 200, grab), DECK - 64, 1)
+    E["elbow"] = (E["shoulder"][0] + 50, DECK - 300); E["hand"] = (E["shoulder"][0] + 110, DECK - 280)
+    w += character(E, 1, "exec", "stern", t=t)
     over = stamp_red("NOCH EINMAL!", t, T["noch"] - 0.1, 1640, 120, 760)
     return w, (520, 240, lerp(1.1, 1.3, u)), over
 
@@ -392,7 +476,7 @@ def shot_end(t, t0, t1):
 
 SHOTS = [
     (0.0, shot_hook), (T["wie"] - 0.1, shot_question), (T["auf"] - 0.1, shot_sea), (T["du"] - 0.1, shot_deck),
-    (T["fesseln"] - 0.15, shot_bind), (T["die"] - 0.1, shot_push), (T["eiskaltes"] - 0.1, shot_under),
+    (T["fesseln"] - 0.15, shot_bind), (T["die"] - 0.1, shot_push), (T["eiskaltes"] - 0.1, shot_under), (T["rumpf"] - 0.1, shot_haul), (T["muscheln"] - 0.1, shot_under),
     (T["zehn"] - 0.1, shot_count), (T["auf2"] - 0.1, shot_up), (T["und_der"] - 0.1, shot_again),
     (T["viele"] - 0.1, shot_death), (T["und_das"] - 0.1, shot_twist), (T["man"] - 0.1, shot_end),
 ]

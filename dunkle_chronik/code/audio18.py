@@ -822,6 +822,37 @@ gurgle(T["viele"] + 0.3, 1.5, 0.35, 324)
 crowd_roar(T["auf2"] + 0.5, 1.4, 0.3, 325)
 jeer(T["und_der"], 1.2, 0.3, 326)
 
+# ======== crew hauling the rope ========
+def heave(sec, g=0.35, seed=0):
+    """group grunt 'HO!' of several sailors"""
+    r = np.random.default_rng(seed); d = 0.32; tt = t_(d)
+    x = np.zeros(len(tt))
+    for i in range(5):
+        f0 = r.uniform(110, 170) * (1 + 0.25 * tt / d)
+        ph = 2 * np.pi * np.cumsum(f0) / SR
+        x += np.sign(np.sin(ph)) * 0.5 + np.sin(2 * ph) * 0.3
+    x = lp(x + 0.4 * r.standard_normal(len(tt)), 1100)
+    x *= np.minimum(1, tt / 0.03) * np.exp(-tt / 0.14)
+    put(sfx, sec, norm(x), g)
+    put(sfx, sec, boom(0.25, 90, 50), g * 0.5)
+
+
+def haul_seq(a, b, period=0.75, g=0.32, seed=0):
+    k = 0; t0 = a
+    while t0 < b:
+        heave(t0, g, seed + k)
+        creak(t0 + 0.05, 0.3, g * 0.9, 140 + 20 * (k % 3))
+        put(sfx, t0 + 0.08, whoosh(0.25), g * 0.5)
+        t0 += period; k += 1
+
+
+haul_seq(T["seil1"] + 0.2, T["die"] - 0.2, 0.8, 0.22, 400)
+haul_seq(T["eiskaltes"] + 0.3, T["auf2"] + 1.2, 0.75, 0.24, 420)
+haul_seq(T["rumpf"] - 0.05, T["muscheln"] - 0.1, 0.45, 0.38, 460)   # ZIEHT! shot
+crowd_roar(T["rumpf"], max(1.0, T["muscheln"] - T["rumpf"]), 0.3, 470)
+steps(T["rumpf"], 6, 0.3, 0.18, 471)
+haul_seq(T["noch"] + 0.6, T["viele"] + 2.5, 0.75, 0.2, 480)
+
 muff = _fc(muff, ir_d)[:N] * 0.2 + muff
 muff = norm(muff, 0.9)
 
