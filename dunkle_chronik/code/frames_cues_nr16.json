@@ -1,0 +1,89 @@
+{
+ "T": {
+  "sack0": 0.9,
+  "schlange0": 1.94,
+  "und0": 2.74,
+  "sinkt": 3.46,
+  "wasser0": 4.1,
+  "wie": 4.74,
+  "gesaeckt": 6.26,
+  "deutschland": 7.62,
+  "jahr": 8.66,
+  "du_hast": 9.78,
+  "vater": 10.98,
+  "getoetet": 11.46,
+  "strafe": 13.435,
+  "sie_stecken": 14.155,
+  "ledersack0": 15.275,
+  "tiere": 17.035,
+  "hund0": 17.835,
+  "hahn0": 18.715,
+  "schlange1": 19.675,
+  "der_sack": 20.395,
+  "zugenaeht": 21.035,
+  "dunkel": 22.475,
+  "luft": 23.355,
+  "sie_tragen": 23.915,
+  "fluss0": 24.875,
+  "hinein": 26.155,
+  "das_wasser": 26.555,
+  "hund1": 28.075,
+  "hahn1": 29.115,
+  "schlange2": 30.875,
+  "bein": 32.155,
+  "trittst": 33.035,
+  "schreist": 33.835,
+  "niemand0": 34.85,
+  "nach": 36.05,
+  "still": 37.73,
+  "am": 38.69,
+  "fischer": 39.89,
+  "niemand1": 42.29,
+  "ueberlebt": 43.25,
+  "und_das": 43.89,
+  "schlimmste": 44.21,
+  "wirklich": 46.93,
+  "jh": 48.53,
+  "man": 49.25,
+  "saecken": 50.53
+ },
+ "impacts": [
+  [
+   1.94,
+   0.4
+  ],
+  [
+   3.46,
+   0.6
+  ],
+  [
+   11.46,
+   0.5
+  ],
+  [
+   19.675,
+   0.4
+  ],
+  [
+   21.035,
+   0.3
+  ],
+  [
+   26.155,
+   0.8
+  ],
+  [
+   32.155,
+   0.4
+  ],
+  [
+   43.25,
+   0.4
+  ],
+  [
+   50.53,
+   0.7
+  ]
+ ],
+ "dur": 52.11
+}
